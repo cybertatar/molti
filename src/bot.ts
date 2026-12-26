@@ -388,7 +388,14 @@ export function getBot(env: Env): Bot {
     // t.me/<бот>?start=vc приходит как «/start vc»: метка запоминается как источник нового пользователя
     const user = await loadUser(ctx, parseSource(ctx.match));
     const text = welcomeText(escape(user.first_name ?? 'дизайнер'));
-    const options = { parse_mode: 'HTML' as const, reply_markup: new InlineKeyboard().webApp('Открыть тренажёр', webApp) };
+    const options = {
+      parse_mode: 'HTML' as const,
+      reply_markup: new InlineKeyboard()
+        .webApp('Открыть тренажёр', webApp)
+        .row()
+        .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov')
+        .url('👤 Автор', 'https://t.me/everlastinghate'),
+    };
     // Анимация показывает, где открыть мини-апп: без неё многие так и пишут боту в чат
     try {
       const msg = await ctx.replyWithAnimation(onboardingFileId ?? `${env.WEBAPP_URL}/onboarding.mp4?v=${ONBOARDING_VERSION}`, { caption: text, ...options });
@@ -680,8 +687,16 @@ export function getBot(env: Env): Bot {
         '/topic — выбрать тему вопроса в чате\n' +
         '/settings — вопрос дня, напоминания, часовой пояс, пауза\n' +
         '/donate — поддержать проект ⭐\n\n' +
-        `Все темы (разделы ${sections.map((s) => s.title).join(', ')}), прогресс и повторение ошибок — в приложении.`,
-      { reply_markup: new InlineKeyboard().webApp('Открыть тренажёр', webApp) },
+        `Все темы (разделы ${sections.map((s) => s.title).join(', ')}), прогресс и повторение ошибок — в приложении.\n\n` +
+        'Автор: Даниил Тынчеров (@everlastinghate)\n' +
+        'Новости и обновления бота: @daniiltyncherov',
+      {
+        reply_markup: new InlineKeyboard()
+          .webApp('Открыть тренажёр', webApp)
+          .row()
+          .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov')
+          .url('👤 Автор', 'https://t.me/everlastinghate'),
+      },
     ),
   );
 
@@ -1080,8 +1095,8 @@ function releaseKeyboard(env: Env): InlineKeyboard {
   return new InlineKeyboard()
     .webApp('🚀 Открыть тренажёр', env.WEBAPP_URL)
     .row()
-    .url('📱 iOS (SwiftUI)', 'https://github.com/cybertatar/ux-trainer-ios')
-    .url('🤖 Android (APK)', 'https://github.com/cybertatar/ux-trainer-android')
+    .url('📱 iOS (SwiftUI)', 'https://github.com/cybertatar/molti-ios')
+    .url('🤖 Android (APK)', 'https://github.com/cybertatar/molti-android')
     .row()
     .url('📣 Канал автора', 'https://t.me/daniiltyncherov');
 }

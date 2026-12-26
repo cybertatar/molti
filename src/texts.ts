@@ -32,10 +32,14 @@ export const botDescription = () =>
     '🔁 Повторение ошибок, радар навыков и стрик 🔥',
     '',
     'Бесплатно и без рекламы. Поддержать: /donate ⭐',
+    '',
+    'Автор: Даниил Тынчеров (@everlastinghate)',
+    'Новости и развитие проекта: @daniiltyncherov',
   ].join('\n');
 
 /** Короткое описание в профиле бота (до 120 символов) */
-export const botShortDescription = () => 'Тренажёр по IT-профессиям с Мольти: уроки и тесты по UX/UI, QA и другим трекам';
+export const botShortDescription = () =>
+  'Тренажёр по IT-профессиям с Мольти (UX/UI, QA и др.). Автор: @everlastinghate, новости: @daniiltyncherov';
 
 /**
  * Приветствие на /start: короткое, чтобы гайд не уезжал за экран.
