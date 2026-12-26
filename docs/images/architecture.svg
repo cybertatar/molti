@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1020"/>
+      <stop offset="100%" stop-color="#131C3A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="440" rx="24" fill="url(#bg)" stroke="#1E293B" stroke-width="2"/>
+  <text x="48" y="54" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="24" font-weight="700">Экосистема Molti: единый прогресс на всех платформах</text>
+  <text x="48" y="82" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14">Три клиента работают с общим API, базой D1 и 37 темами (UX/UI и QA)</text>
+
+  <!-- Left column: 3 clients -->
+  <g transform="translate(48, 120)">
+    <rect width="290" height="82" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="22" y="34" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="700">TELEGRAM MINI APP</text>
+    <text x="22" y="58" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16" font-weight="600">@moltiapp_bot</text>
+    <text x="172" y="58" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">React + Vite</text>
+  </g>
+  <g transform="translate(48, 220)">
+    <rect width="290" height="82" rx="16" fill="#1E293B" stroke="#818CF8" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="22" y="34" fill="#A5B4FC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="700">НАТИВНЫЙ IOS</text>
+    <text x="22" y="58" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16" font-weight="600">Molti для iOS</text>
+    <text x="172" y="58" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">SwiftUI · iOS 18+</text>
+  </g>
+  <g transform="translate(48, 320)">
+    <rect width="290" height="82" rx="16" fill="#1E293B" stroke="#34D399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="22" y="34" fill="#34D399" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="700">НАТИВНЫЙ ANDROID</text>
+    <text x="22" y="58" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="16" font-weight="600">Molti для Android</text>
+    <text x="172" y="58" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">Kotlin · Compose</text>
+  </g>
+
+  <!-- Arrows left -> center -->
+  <path d="M338 161 C395 161 395 261 452 261" fill="none" stroke="url(#accent)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M338 261 L452 261" fill="none" stroke="url(#accent)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M338 361 C395 361 395 261 452 261" fill="none" stroke="url(#accent)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="452" cy="261" r="5" fill="#818CF8"/>
+
+  <!-- Center: Cloudflare Worker -->
+  <g transform="translate(458, 176)">
+    <rect width="310" height="170" rx="20" fill="#0F172A" stroke="url(#accent)" stroke-width="2"/>
+    <text x="26" y="38" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="700">CLOUDFLARE WORKER</text>
+    <text x="26" y="68" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700">Hono + grammY</text>
+    <text x="26" y="96" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5">• REST API и синк по коду / OAuth</text>
+    <text x="26" y="118" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5">• Webhook бота и Cron-напоминания</text>
+    <text x="26" y="140" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5">• Карточки шеринга и 0 ₽ хостинг</text>
+  </g>
+
+  <!-- Arrow center -> right -->
+  <path d="M768 261 L844 261" fill="none" stroke="url(#accent)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="844" cy="261" r="5" fill="#38BDF8"/>
+
+  <!-- Right: Cloudflare D1 -->
+  <g transform="translate(850, 146)">
+    <rect width="302" height="230" rx="20" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <text x="26" y="38" fill="#FBBF24" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="700">CLOUDFLARE D1 (SQLITE)</text>
+    <text x="26" y="68" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700">Общая база знаний</text>
+    <rect x="26" y="90" width="250" height="32" rx="8" fill="#0F172A"/>
+    <text x="40" y="111" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">Прогресс, стрик и заморозки</text>
+    <rect x="26" y="132" width="250" height="32" rx="8" fill="#0F172A"/>
+    <text x="40" y="153" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">Выбранная профессия (UX / QA)</text>
+    <rect x="26" y="174" width="250" height="32" rx="8" fill="#0F172A"/>
+    <text x="40" y="195" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13">Интервальное повторение</text>
+  </g>
+</svg>
