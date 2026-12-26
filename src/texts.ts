@@ -33,13 +33,11 @@ export const botDescription = () =>
     '',
     'Бесплатно и без рекламы. Поддержать: /donate ⭐',
     '',
-    'Автор: Даниил Тынчеров (@everlastinghate)',
     'Новости и развитие проекта: @daniiltyncherov',
   ].join('\n');
 
 /** Короткое описание в профиле бота (до 120 символов) */
-export const botShortDescription = () =>
-  'Тренажёр по IT-профессиям с Мольти (UX/UI, QA и др.). Автор: @everlastinghate, новости: @daniiltyncherov';
+export const botShortDescription = () => 'Тренажёр по IT-профессиям с Мольти: уроки и тесты по UX/UI, QA и другим трекам';
 
 /**
  * Приветствие на /start: короткое, чтобы гайд не уезжал за экран.

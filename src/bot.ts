@@ -393,8 +393,7 @@ export function getBot(env: Env): Bot {
       reply_markup: new InlineKeyboard()
         .webApp('Открыть тренажёр', webApp)
         .row()
-        .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov')
-        .url('👤 Автор', 'https://t.me/everlastinghate'),
+        .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov'),
     };
     // Анимация показывает, где открыть мини-апп: без неё многие так и пишут боту в чат
     try {
@@ -688,14 +687,12 @@ export function getBot(env: Env): Bot {
         '/settings — вопрос дня, напоминания, часовой пояс, пауза\n' +
         '/donate — поддержать проект ⭐\n\n' +
         `Все темы (разделы ${sections.map((s) => s.title).join(', ')}), прогресс и повторение ошибок — в приложении.\n\n` +
-        'Автор: Даниил Тынчеров (@everlastinghate)\n' +
         'Новости и обновления бота: @daniiltyncherov',
       {
         reply_markup: new InlineKeyboard()
           .webApp('Открыть тренажёр', webApp)
           .row()
-          .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov')
-          .url('👤 Автор', 'https://t.me/everlastinghate'),
+          .url('📣 Канал с новостями', 'https://t.me/daniiltyncherov'),
       },
     ),
   );
