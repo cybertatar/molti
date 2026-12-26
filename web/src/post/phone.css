@@ -18,9 +18,33 @@
   background: var(--bg);
 }
 
-.mock__screen img {
+.mock__screen > img {
   display: block;
   width: 100%;
+}
+
+.mock__app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateZ(0);
+  background: var(--bg);
+  --tg-safe-area-inset-top: 54px;
+  --tg-content-safe-area-inset-top: 46px;
+  --tg-safe-area-inset-bottom: 34px;
+  --safe-top: 100px;
+  --safe-bottom: 34px;
+  --safe-bottom-device: 34px;
+  --tg-viewport-height: 844px;
+  --tg-viewport-stable-height: 844px;
+}
+
+.mock__app .dev-back {
+  display: none;
+}
+
+.mock__app .screen {
+  min-height: 100%;
 }
 
 .mock__status {

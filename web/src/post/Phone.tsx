@@ -1,4 +1,5 @@
 // Мокап iPhone для промо-картинок: статус-бар, плавающие кнопки Telegram и индикатор Home поверх скриншота.
+import type { ReactNode } from 'react';
 import './phone.css';
 
 /**
@@ -7,7 +8,19 @@ import './phone.css';
  * поэтому интерфейс сам стоит ниже статус-бара и плавающих кнопок Telegram, которые рисуются поверх.
  * bare — без корпуса: экран телефона во весь кадр, как обычный скриншот (для превью в профиле бота).
  */
-export const Phone = ({ src, className = '', back = false, bare = false }: { src: string; className?: string; back?: boolean; bare?: boolean }) => (
+export const Phone = ({
+  src,
+  children,
+  className = '',
+  back = false,
+  bare = false,
+}: {
+  src?: string;
+  children?: ReactNode;
+  className?: string;
+  back?: boolean;
+  bare?: boolean;
+}) => (
   <div className={`mock ${bare ? 'mock--bare' : ''} ${className}`}>
     <div className="mock__screen">
       <div className="mock__status">
@@ -48,7 +61,7 @@ export const Phone = ({ src, className = '', back = false, bare = false }: { src
           </svg>
         </span>
       </div>
-      <img src={src} alt="" />
+      {children ? <div className="mock__app">{children}</div> : src ? <img src={src} alt="" /> : null}
       <div className="mock__home" />
     </div>
   </div>
