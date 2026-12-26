@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molti: стейт-машина покадровой анимации</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2f8;
+      --ink: #121826;
+      --muted: #5d677e;
+      --border: rgba(18, 24, 38, 0.08);
+      --shadow: 0 12px 34px rgba(18, 24, 38, 0.07);
+      --accent: #2563eb;
+      --fire: #ea580c;
+      --pill-bg: #f0f4fa;
+      --stage-idle: radial-gradient(circle at 50% 48%, #ffffff 0%, #eaf2ff 100%);
+      --stage-happy: radial-gradient(circle at 50% 48%, #fffdf5 0%, #e0f2fe 100%);
+      --stage-celebrate: radial-gradient(circle at 50% 48%, #fffbeb 0%, #fef3c7 100%);
+      --stage-fire: radial-gradient(circle at 50% 48%, #fff7ed 0%, #ffedd5 100%);
+      --stage-sleep: radial-gradient(circle at 50% 48%, #f8fafc 0%, #e2e8f0 100%);
+      --stage-oops: radial-gradient(circle at 50% 48%, #f8f7ff 0%, #e9e7ff 100%);
+      --stage-angry: radial-gradient(circle at 50% 48%, #fff5f5 0%, #fee2e2 100%);
+      --stage-sad: radial-gradient(circle at 50% 48%, #f8fafc 0%, #dbeafe 100%);
+      --stage-thinking: radial-gradient(circle at 50% 48%, #fffef5 0%, #e0f2fe 100%);
+      --stage-love: radial-gradient(circle at 50% 48%, #fff5f8 0%, #fce7f3 100%);
+      --stage-ux: radial-gradient(circle at 50% 48%, #f5f7ff 0%, #e0e7ff 100%);
+      --stage-qa: radial-gradient(circle at 50% 48%, #f2fdf9 0%, #d1fae5 100%);
+      --checker-a: #f4f6fb;
+      --checker-b: #e6ebf4;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c111b;
+      --surface: #141b28;
+      --surface-soft: #1c2435;
+      --ink: #eef2fb;
+      --muted: #8e9ab4;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --accent: #60a5fa;
+      --fire: #fb923c;
+      --pill-bg: #1c2536;
+      --stage-idle: radial-gradient(circle at 50% 48%, #1d2840 0%, #101622 100%);
+      --stage-happy: radial-gradient(circle at 50% 48%, #1b314d 0%, #0f1928 100%);
+      --stage-celebrate: radial-gradient(circle at 50% 48%, #3a2e12 0%, #17151f 100%);
+      --stage-fire: radial-gradient(circle at 50% 48%, #3c1d12 0%, #160f16 100%);
+      --stage-sleep: radial-gradient(circle at 50% 48%, #192133 0%, #0d121d 100%);
+      --stage-oops: radial-gradient(circle at 50% 48%, #252242 0%, #121222 100%);
+      --stage-angry: radial-gradient(circle at 50% 48%, #42181d 0%, #180f16 100%);
+      --stage-sad: radial-gradient(circle at 50% 48%, #1a2438 0%, #0d1320 100%);
+      --stage-thinking: radial-gradient(circle at 50% 48%, #282a1e 0%, #0f1a29 100%);
+      --stage-love: radial-gradient(circle at 50% 48%, #3c1b2e 0%, #160f1c 100%);
+      --stage-ux: radial-gradient(circle at 50% 48%, #1d2342 0%, #0f1324 100%);
+      --stage-qa: radial-gradient(circle at 50% 48%, #13302b 0%, #0c1918 100%);
+      --checker-a: #182030;
+      --checker-b: #101724;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .header p {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(18, 24, 38, 0.05);
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .studio-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 800px) {
+      .studio-top { grid-template-columns: 1fr; }
+    }
+
+    .cel-stage {
+      position: relative;
+      min-height: 372px;
+      border-radius: 22px;
+      background: var(--stage-idle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 34px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.4s ease;
+    }
+    .cel-stage[data-bg="happy"] { background: var(--stage-happy); }
+    .cel-stage[data-bg="celebrate"] { background: var(--stage-celebrate); }
+    .cel-stage[data-bg="fire"] { background: var(--stage-fire); }
+    .cel-stage[data-bg="sleep"] { background: var(--stage-sleep); }
+    .cel-stage[data-bg="oops"] { background: var(--stage-oops); }
+    .cel-stage[data-bg="angry"] { background: var(--stage-angry); }
+    .cel-stage[data-bg="sad"] { background: var(--stage-sad); }
+    .cel-stage[data-bg="thinking"] { background: var(--stage-thinking); }
+    .cel-stage[data-bg="love"] { background: var(--stage-love); }
+    .cel-stage[data-bg="ux"] { background: var(--stage-ux); }
+    .cel-stage[data-bg="qa"] { background: var(--stage-qa); }
+
+    .cel-frame-wrap {
+      position: relative;
+      width: 288px;
+      height: 288px;
+    }
+    .cel-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .cel-frame.is-visible {
+      opacity: 1;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .frame-counter {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 76%, transparent);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 2px;
+    }
+    .ctrl-group h2 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { border-color: var(--accent); }
+    .btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .btn--fire.is-active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.3);
+    }
+
+    .sub-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .explain {
+      border-radius: 16px;
+      background: var(--surface-soft);
+      padding: 12px 14px;
+      font-size: 12.8px;
+      line-height: 1.48;
+      color: var(--muted);
+    }
+    .explain strong { color: var(--ink); }
+    .chain {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Filmstrip */
+    .filmstrip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0 10px;
+    }
+    .filmstrip-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .strip-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 780px) {
+      .filmstrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .frame-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 5px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .frame-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .frame-btn.is-current {
+      border-color: var(--fire);
+      background: color-mix(in srgb, var(--fire) 12%, var(--surface));
+      color: var(--ink);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--fire) 22%, transparent);
+    }
+    .frame-btn img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+    .frame-btn span {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    /* Next batch roadmap */
+    .next-card {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .next-card strong { color: var(--ink); }
+    .batch-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .batch-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Molti: стейт-машина покадровой анимации</h1>
+        <p>126 нарисованных кадров (14 листов × 9, все 12 состояний) · единый масштаб тела · бесшовные циклы</p>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Тёмная тема</span>
+      </button>
+    </header>
+
+    <section class="studio-card">
+      <div class="studio-top">
+        <div class="cel-stage" id="celStage" data-bg="idle">
+          <span class="stage-pill" id="statePill">😌 Живой покой (idle)</span>
+          <span class="frame-counter" id="frameCounter">idle_01</span>
+          <div class="cel-frame-wrap" id="frameStack"></div>
+          <span class="stage-hint" id="stageHint">Тапни по Molti (3 быстрых тапа подряд: вспыхнет!)</span>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl-group">
+            <h2>Состояния (живые переходы туда и обратно)</h2>
+            <div class="state-grid">
+              <button class="btn is-active" data-state="idle" type="button">😌 Покой (idle)</button>
+              <button class="btn" data-state="happy" type="button">😄 Радость</button>
+              <button class="btn" data-state="celebrate" type="button">🤩 Триумф</button>
+              <button class="btn btn--fire" data-state="fire" type="button">🔥 Огонь</button>
+              <button class="btn" data-state="oops" type="button">😳 Ой (oops)</button>
+              <button class="btn" data-state="angry" type="button">😤 Злость (angry)</button>
+              <button class="btn" data-state="sad" type="button">😢 Грусть (sad)</button>
+              <button class="btn" data-state="sleep" type="button">😴 Сон / Проснуться</button>
+              <button class="btn" data-state="thinking" type="button">🤔 Думает (thinking)</button>
+              <button class="btn" data-state="love" type="button">💗 Влюблён (love)</button>
+              <button class="btn" data-state="ux" type="button">🎨 UX-дизайнер</button>
+              <button class="btn" data-state="qa" type="button">🔍 QA-инженер</button>
+              <button class="btn" id="btnAuto" type="button" style="grid-column: span 2;">▶ Авто-демо всей стейт-машины</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <h2>Кросс-связки и темп</h2>
+            <div class="sub-actions" style="margin-bottom: 8px;">
+              <button class="chip" id="btnWake" type="button">🌅 Разбудить</button>
+              <button class="chip" id="btnPause" type="button">⏸ Пауза</button>
+            </div>
+            <div class="sub-actions" id="fpsRow"></div>
+          </div>
+
+          <div class="explain" id="explainBox">
+            <strong>Batch 1 готов:</strong> попробуй переключать между <strong>Радость → Огонь</strong>, <strong>Радость → Триумф</strong>, <strong>Сон → Разбудить</strong> и <strong>Огонь → Покой</strong>: везде свой нарисованный переход без «телепортов»!
+            <div class="chain" id="chainText">idle: дыхание 1→2→3→2→4 + моргание 5→6→5 + взгляд 7→8→9</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filmstrip-head">
+        <span class="filmstrip-title">Покадровая лента активного листа (клик: стоп на кадре)</span>
+        <div class="strip-tabs" id="stripTabs"></div>
+      </div>
+      <div class="filmstrip" id="filmstrip"></div>
+    </section>
+
+    <section class="next-card">
+      <strong>Все 12 состояний полностью готовы (14 листов × 9 = 126 кадров анимации):</strong> единый масштаб тела слизи (248 px) и центрирование без скачков, бесшовные пинг-понг циклы и отдельный лист фазовки <code>angry_b</code> для плавной злости.
+    </section>
+  </div>
+
+  <script>
+    const SHEETS = {
+      idle: {
+        title: 'idle (покой)',
+        labels: ['Нейтрал', 'Вдох', 'Пик вдоха', 'Выдох', 'Полу-морг', 'Закрыты', 'Влево', 'Вправо', 'Улыбка'],
+      },
+      happy: {
+        title: 'happy → celebrate',
+        labels: ['Присед', 'Толчок', 'Радость A', 'Приземл.', 'Покач.', 'Искры', 'Триумф A', 'Триумф B', 'Улыбка'],
+      },
+      fire: {
+        title: 'fire (огонь)',
+        labels: ['Покой', 'Присед', 'Нагрев', 'Огонёк', 'Вспышка', 'Огонь A', 'Огонь B', 'Огонь C', 'Выдох'],
+      },
+      sleep: {
+        title: 'sleep ↔ wake',
+        labels: ['Сонлив.', 'Зевок', 'Тает', 'Лужица', 'Пузырь 1', 'Пузырь 2', 'Лопнул', 'Трёт глаз', 'Потягуш.'],
+      },
+      ib_a: {
+        title: 'фазовка A (idle/happy)',
+        labels: ['Вдох mid', 'Влево mid', 'Вправо mid', 'Толчок ↑', 'Спуск ↓', 'Кач вправо', 'Кач влево', 'Звёзд. старт', 'Посадка'],
+      },
+      ib_b: {
+        title: 'фазовка B (fire/sleep)',
+        labels: ['Искра', 'Огонёк', 'Стяж огня', 'Пламя кач', 'Пар mid', 'Таяние', 'Пузырь mid', 'Лопнул mid', 'Глазки'],
+      },
+      oops: {
+        title: 'oops (ой!)',
+        labels: ['Пар fire→oops', 'Вздрогнул', 'Пик ой!', 'Влево', 'Вправо', 'Присел', 'Трёт голову', 'Выдох', 'Покой'],
+      },
+      angry: {
+        title: 'angry (злость)',
+        labels: ['Хмурый', 'Кулачки', 'Кипит', 'Гнев A', 'Гнев B', 'Гнев C', 'Надулся', 'Остывает', 'Покой'],
+      },
+      angry_b: {
+        title: 'angry_b (фазовка злости)',
+        labels: ['Кулаки ↑', 'Пар ↑', 'Пик влево', 'Пик вправо', 'Пар тает', 'Дуется', 'Надул щёки', 'Сдувается', 'Снова кипит'],
+      },
+      sad: {
+        title: 'sad (грусть)',
+        labels: ['Поник', 'Хвостик ↓', 'Блестят', 'Слеза 1', 'Слеза 2', 'Слеза 3', 'Вытирает', 'Улыбнулся', 'Покой'],
+      },
+      thinking: {
+        title: 'thinking (думает)',
+        labels: ['Нейтрал', 'Наклон', 'Думает', 'Вопрос ?', 'Искра', 'Фокус', 'Эврика!', 'Радость', 'Покой'],
+      },
+      love: {
+        title: 'love (любовь)',
+        labels: ['Смущён', 'Лаванда', 'Обним.', 'Сердце 1', 'Сердца 2', 'Кач', 'Прыжок', 'Остывает', 'Покой'],
+      },
+      ux: {
+        title: 'ux (дизайнер)',
+        labels: ['Покой', 'Вдох', 'Выдох', 'Полу-морг', 'Закрыты', 'Стилус ↑', 'Искра', 'Гордость', 'Покой'],
+      },
+      qa: {
+        title: 'qa (тестировщик)',
+        labels: ['Покой', 'Вдох', 'Выдох', 'Полу-морг', 'Закрыты', 'Осмотр', 'Блик', 'Ура! ✓', 'Покой'],
+      },
+    };
+
+    const ALL_FRAMES = [];
+    for (const [prefix] of Object.entries(SHEETS)) {
+      for (let i = 1; i <= 9; i++) {
+        ALL_FRAMES.push(`${prefix}_${String(i).padStart(2, '0')}`);
+      }
+    }
+
+    const frameStack = document.getElementById('frameStack');
+    const celStage = document.getElementById('celStage');
+    const statePill = document.getElementById('statePill');
+    const frameCounter = document.getElementById('frameCounter');
+    const stageHint = document.getElementById('stageHint');
+    const explainBox = document.getElementById('explainBox');
+    const chainText = document.getElementById('chainText');
+
+    // Pre-mount all 36 frames stacked for zero-flicker GPU opacity switching
+    const imgEls = {};
+    for (const id of ALL_FRAMES) {
+      const img = document.createElement('img');
+      img.src = `/molti/${id}.png`;
+      img.alt = id;
+      img.className = 'cel-frame';
+      frameStack.appendChild(img);
+      imgEls[id] = img;
+    }
+
+    let speed = 1;
+    let currentState = 'idle'; // 'idle' | 'happy' | 'celebrate' | 'fire' | 'sleep' | 'auto' | 'manual'
+    let shownId = 'idle_01';
+    let activeStripSheet = 'idle';
+    let seqTimer = null;
+    let idleTick = 0;
+    let pokeTimes = [];
+
+    function bgForFrame(id) {
+      if (id.startsWith('sleep_')) return id === 'sleep_09' ? 'happy' : 'sleep';
+      if (id.startsWith('fire_')) return ['fire_04', 'fire_05', 'fire_06', 'fire_07', 'fire_08'].includes(id) ? 'fire' : 'idle';
+      if (id.startsWith('happy_')) return ['happy_06', 'happy_07', 'happy_08'].includes(id) ? 'celebrate' : 'happy';
+      if (['ib_a_04', 'ib_a_05', 'ib_a_06', 'ib_a_07', 'ib_b_09'].includes(id)) return 'happy';
+      if (['ib_a_08', 'ib_a_09'].includes(id)) return 'celebrate';
+      if (['ib_b_02', 'ib_b_03', 'ib_b_04', 'ib_b_05'].includes(id)) return 'fire';
+      if (['ib_b_06', 'ib_b_07', 'ib_b_08'].includes(id)) return 'sleep';
+      if (['oops_01', 'oops_02', 'oops_03', 'oops_04', 'oops_05', 'oops_06', 'oops_07'].includes(id)) return 'oops';
+      if (['angry_02', 'angry_03', 'angry_04', 'angry_05', 'angry_06', 'angry_07'].includes(id) || id.startsWith('angry_b_')) return 'angry';
+      if (['sad_02', 'sad_03', 'sad_04', 'sad_05', 'sad_06', 'sad_07'].includes(id)) return 'sad';
+      if (['thinking_02', 'thinking_03', 'thinking_04', 'thinking_05', 'thinking_06', 'thinking_07', 'thinking_08'].includes(id)) return 'thinking';
+      if (['love_02', 'love_03', 'love_04', 'love_05', 'love_06', 'love_07', 'love_08'].includes(id)) return 'love';
+      if (id.startsWith('ux_')) return 'ux';
+      if (id.startsWith('qa_')) return 'qa';
+      return 'idle';
+    }
+
+    function showFrame(id, durationMs = null) {
+      if (imgEls[shownId]) imgEls[shownId].classList.remove('is-visible');
+      shownId = id;
+      if (imgEls[id]) imgEls[id].classList.add('is-visible');
+
+      celStage.setAttribute('data-bg', bgForFrame(id));
+      frameCounter.textContent = durationMs ? `${id} · ${durationMs}ms` : id;
+
+      const sheet = id.replace(/_\d+$/, '');
+      if (SHEETS[sheet] && activeStripSheet !== sheet) {
+        activeStripSheet = sheet;
+        renderStrip();
+      } else {
+        highlightStrip(id);
+      }
+    }
+
+    function stopTimers() {
+      clearTimeout(seqTimer);
+      seqTimer = null;
+    }
+
+    function playSeq(steps, onDone) {
+      stopTimers();
+      let i = 0;
+      const step = () => {
+        if (i >= steps.length) {
+          onDone && onDone();
+          return;
+        }
+        const [id, ms] = steps[i];
+        const delay = Math.max(40, Math.round(ms / speed));
+        showFrame(id, delay);
+        i += 1;
+        seqTimer = setTimeout(step, delay);
+      };
+      step();
+    }
+
+    function setActiveButtons(stateId) {
+      document.querySelectorAll('[data-state]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.state === stateId);
+      });
+      document.getElementById('btnAuto').classList.toggle('is-active', stateId === 'auto');
+      document.getElementById('btnPause').classList.toggle('is-active', stateId === 'manual');
+    }
+
+    function setNote(title, desc, chain) {
+      explainBox.innerHTML = `<strong>${title}:</strong> ${desc}<div class="chain">${chain}</div>`;
+    }
+
+    // === Living IDLE loop (anime exposure timing + smooth in-betweens) ===
+    function runIdleCycle() {
+      if (currentState !== 'idle') return;
+      idleTick += 1;
+      let seq = [
+        ['idle_01', 560],
+        ['ib_a_01', 150],
+        ['idle_02', 180],
+        ['idle_03', 380],
+        ['idle_02', 160],
+        ['ib_a_01', 140],
+        ['idle_01', 500],
+        ['idle_04', 280],
+        ['idle_01', 360],
+      ];
+      if (idleTick % 3 === 0) {
+        // Curious look-around
+        seq = [
+          ['idle_01', 420],
+          ['ib_a_02', 130],
+          ['idle_07', 580],
+          ['ib_a_02', 110],
+          ['idle_01', 130],
+          ['ib_a_03', 130],
+          ['idle_08', 580],
+          ['idle_09', 500],
+          ['idle_01', 420],
+        ];
+      } else if (idleTick % 2 === 0) {
+        // Snappy 2-frame blink
+        seq = [
+          ['idle_01', 460],
+          ['idle_05', 75],
+          ['idle_06', 105],
+          ['idle_05', 75],
+          ['idle_01', 620],
+          ['ib_a_01', 150],
+          ['idle_02', 180],
+          ['idle_03', 360],
+          ['idle_02', 160],
+        ];
+      }
+      playSeq(seq, runIdleCycle);
+    }
+
+    function goToState(target) {
+      const prev = currentState;
+      if (target === prev && target !== 'celebrate') return;
+      stopTimers();
+      setActiveButtons(target);
+
+      const finishTo = (nextState, fn) => {
+        currentState = nextState;
+        fn();
+      };
+
+      if (target === 'idle') {
+        statePill.textContent = '😌 Живой покой (idle)';
+        stageHint.textContent = 'Тапни для радости · 3 быстрых тапа: вспыхнет!';
+        if (prev === 'fire') {
+          setNote('Огонь → Покой', 'Плавный спад короны пламени в огонёк, пар и остывание в голубой idle.', 'ib_b_03 → fire_06 → ib_b_05 → fire_09 → fire_03 → ib_b_01 → fire_02 → fire_01 → idle');
+          playSeq([['ib_b_03', 140], ['fire_06', 150], ['ib_b_05', 170], ['fire_09', 340], ['fire_03', 170], ['ib_b_01', 130], ['fire_02', 140], ['fire_01', 220]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'sleep') {
+          setNote('Сон → Пробуждение', 'Пузырь лопается, протирает глазки, потягивается и переходит в живой idle.', 'sleep_07 → ib_b_08 → sleep_08 → ib_b_09 → sleep_09 → idle_01');
+          playSeq([['sleep_07', 130], ['ib_b_08', 200], ['sleep_08', 360], ['ib_b_09', 180], ['sleep_09', 420], ['idle_01', 220]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'oops') {
+          setNote('Ой → Покой', 'Лавандовый оттенок уходит, выдох облегчения и спокойный idle.', 'oops_08 → oops_09 → idle');
+          playSeq([['oops_08', 280], ['oops_09', 260]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'angry') {
+          setNote('Злость → Покой', 'Пыхтит, остывает с тонким парком и снова улыбается.', 'angry_07 → angry_08 → angry_09 → idle');
+          playSeq([['angry_07', 260], ['angry_08', 320], ['angry_09', 260]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'sad') {
+          setNote('Грусть → Покой', 'Вытирает слезинку, хвостик поднимается, появляется робкая улыбка.', 'sad_07 → sad_08 → sad_09 → idle');
+          playSeq([['sad_07', 260], ['sad_08', 340], ['sad_09', 280]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'thinking') {
+          setNote('Раздумья → Покой', 'Радостно улыбается после идеи и возвращается в спокойный idle.', 'thinking_08 → thinking_09 → idle');
+          playSeq([['thinking_08', 240], ['thinking_09', 240]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'love') {
+          setNote('Любовь → Покой', 'Розовый румянец мягко тает обратно в голубой idle.', 'love_08 → love_09 → idle');
+          playSeq([['love_08', 240], ['love_09', 240]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'ux') {
+          setNote('UX → Покой', 'Откладывает стилус и возвращается к базовому idle.', 'ux_09 → idle');
+          playSeq([['ux_09', 220]], () => finishTo('idle', runIdleCycle));
+        } else if (prev === 'qa') {
+          setNote('QA → Покой', 'Опускает лупу и возвращается к базовому idle.', 'qa_09 → idle');
+          playSeq([['qa_09', 220]], () => finishTo('idle', runIdleCycle));
+        } else {
+          setNote('Живой покой', 'Дыхание с фазовкой, быстрое 2-кадровое моргание и плавный взгляд по сторонам.', 'idle + ib_a_01/02/03');
+          finishTo('idle', runIdleCycle);
+        }
+        return;
+      }
+
+      if (target === 'happy') {
+        statePill.textContent = '😄 Радость (happy)';
+        stageHint.textContent = 'Попробуй нажать «Триумф» или «Огонь»: прямой переход!';
+        setNote('Вход в радость', prev === 'sad' ? 'Прямо из грусти: приободрился и прыгнул в радость!' : 'Присед → толчок с фазовкой → весёлое покачивание влево и вправо.', 'happy_01 → ib_a_04 → happy_02 → цикл с ib_a_05/06/07');
+        const loopHappy = () => {
+          if (currentState !== 'happy') return;
+          playSeq([
+            ['happy_03', 190],
+            ['ib_a_05', 110],
+            ['happy_04', 150],
+            ['ib_a_06', 110],
+            ['happy_05', 210],
+            ['ib_a_06', 100],
+            ['happy_04', 140],
+            ['ib_a_07', 210],
+            ['happy_04', 140],
+            ['ib_a_05', 110],
+          ], loopHappy);
+        };
+        currentState = 'happy';
+        if (prev === 'sleep') {
+          playSeq([['sleep_08', 260], ['ib_b_09', 150], ['sleep_09', 280], ['happy_01', 120], ['ib_a_04', 95], ['happy_02', 110]], loopHappy);
+        } else if (prev === 'sad') {
+          playSeq([['sad_08', 260], ['sad_09', 200], ['happy_01', 120], ['ib_a_04', 95], ['happy_02', 110]], loopHappy);
+        } else {
+          playSeq([['happy_01', 120], ['ib_a_04', 95], ['happy_02', 110]], loopHappy);
+        }
+        return;
+      }
+
+      if (target === 'celebrate') {
+        statePill.textContent = '🤩 Триумф (celebrate)';
+        stageHint.textContent = 'Прямой переход в звёздный прыжок и мягкий возврат в idle';
+        const intro = prev === 'happy'
+          ? [['happy_06', 210], ['ib_a_08', 115], ['happy_07', 195], ['happy_08', 195], ['happy_07', 195], ['happy_08', 220], ['ib_a_09', 150], ['happy_09', 500]]
+          : [['happy_01', 120], ['happy_06', 210], ['ib_a_08', 115], ['happy_07', 195], ['happy_08', 195], ['happy_07', 195], ['happy_08', 220], ['ib_a_09', 150], ['happy_09', 500]];
+        setNote('Кросс-переход → Триумф', prev === 'happy' ? 'Прямо из радости без захода в idle!' : 'Сбор энергии с золотыми искрами, прыжок и мягкая посадка.', intro.map(([id]) => id).join(' → '));
+        currentState = 'celebrate';
+        playSeq(intro, () => {
+          setActiveButtons('idle');
+          statePill.textContent = '😌 Живой покой (idle)';
+          stageHint.textContent = 'Тапни для радости · 3 быстрых тапа: вспыхнет!';
+          currentState = 'idle';
+          runIdleCycle();
+        });
+        return;
+      }
+
+      if (target === 'fire') {
+        statePill.textContent = '🔥 Огонь! (fire loop)';
+        stageHint.textContent = 'Тапни по Molti или нажми «Покой», чтобы остудить';
+        const intro = prev === 'happy'
+          ? [['fire_03', 140], ['ib_b_02', 120], ['fire_04', 135], ['fire_06', 140], ['ib_b_03', 140]]
+          : [['fire_01', 150], ['fire_02', 135], ['ib_b_01', 125], ['fire_03', 140], ['ib_b_02', 120], ['fire_04', 135], ['fire_06', 140], ['ib_b_03', 140]];
+        setNote('Разгорание → Огонь', prev === 'happy' ? 'Прямой кросс-переход из радости прямо в нагрев и ровную корону пламени!' : 'Присед, искра, коралловый нагрев и ровный бесшовный цикл пылающей короны.', intro.map(([id]) => id).join(' → ') + ' → fire_05 ↔ ib_b_03 ↔ ib_b_04');
+        currentState = 'fire';
+        const loopFire = () => {
+          if (currentState !== 'fire') return;
+          playSeq([['fire_05', 165], ['ib_b_03', 155], ['ib_b_04', 165], ['ib_b_03', 155]], loopFire);
+        };
+        playSeq(intro, loopFire);
+        return;
+      }
+
+      if (target === 'oops') {
+        statePill.textContent = '😳 Ой! (oops)';
+        stageHint.textContent = 'Попробуй из «Огня» сюда (пар!) или отсюда в «Злость»!';
+        const intro = prev === 'fire'
+          ? [['oops_01', 260], ['oops_03', 320]]
+          : [['oops_02', 140], ['oops_03', 300]];
+        setNote(
+          prev === 'fire' ? 'Огонь → Ой (сброс пара!)' : 'Вход в Ой (oops)',
+          prev === 'fire' ? 'Огонь шипит и гаснет в лавандовое смущение с белым парком.' : 'Вздрогнул, глаза по пять копеек, капелька пота и неловко трёт голову.',
+          intro.map(([id]) => id).join(' → ') + ' → цикл 04→05→06→07→04'
+        );
+        currentState = 'oops';
+        const loopOops = () => {
+          if (currentState !== 'oops') return;
+          playSeq([['oops_04', 280], ['oops_05', 300], ['oops_04', 260], ['oops_06', 320], ['oops_07', 420], ['oops_06', 280]], loopOops);
+        };
+        playSeq(intro, loopOops);
+        return;
+      }
+
+      if (target === 'angry') {
+        statePill.textContent = '😤 Злость! (angry)';
+        stageHint.textContent = 'Нажми «Покой», чтобы остыть и выпустить остатки пара';
+        const intro = prev === 'oops'
+          ? [['angry_02', 160]]
+          : [['angry_01', 180], ['angry_02', 160]];
+        setNote(
+          prev === 'oops' ? 'Ой → Злость!' : 'Вход в Злость',
+          'Плавный 15-кадровый цикл кипения, тряски, пара и надутых щёк без скачков.',
+          intro.map(([id]) => id).join(' → ') + ' → angry_03 + angry_b_01..09 (бесшовный цикл)'
+        );
+        currentState = 'angry';
+        const loopAngry = () => {
+          if (currentState !== 'angry') return;
+          playSeq([
+            ['angry_03', 180], ['angry_b_01', 140], ['angry_04', 160], ['angry_b_02', 140],
+            ['angry_05', 190], ['angry_b_03', 150], ['angry_b_04', 150], ['angry_05', 180],
+            ['angry_b_05', 170], ['angry_06', 220], ['angry_b_06', 190], ['angry_07', 340],
+            ['angry_b_07', 300], ['angry_b_08', 200], ['angry_b_09', 180],
+          ], loopAngry);
+        };
+        playSeq(intro, loopAngry);
+        return;
+      }
+
+      if (target === 'sad') {
+        statePill.textContent = '😢 Грусть (sad)';
+        stageHint.textContent = 'Нажми «Радость», чтобы приободрить Molti!';
+        setNote('Вход в Грусть', 'Хвостик опускается, слезинка катится и он аккуратно вытирает её лапкой.', 'sad_01 → 02 → 03 → цикл 04→05→06→07→03');
+        currentState = 'sad';
+        const loopSad = () => {
+          if (currentState !== 'sad') return;
+          playSeq([['sad_03', 360], ['sad_04', 320], ['sad_05', 320], ['sad_06', 340], ['sad_07', 380], ['sad_03', 360]], loopSad);
+        };
+        playSeq([['sad_01', 240], ['sad_02', 280], ['sad_03', 360]], loopSad);
+        return;
+      }
+
+      if (target === 'sleep') {
+        statePill.textContent = '😴 Спит (sleep bubble)';
+        stageHint.textContent = 'Тапни по спящему Molti, чтобы разбудить!';
+        setNote('Засыпание → Сон', 'Слипаются глазки → зевок → мягкое таяние в лужицу и плавный пузырик.', 'sleep_01 → 02 → ib_b_06 → 03 → цикл с ib_b_07');
+        currentState = 'sleep';
+        const loopSleep = () => {
+          if (currentState !== 'sleep') return;
+          playSeq([['sleep_04', 460], ['sleep_05', 360], ['ib_b_07', 240], ['sleep_06', 580], ['ib_b_07', 240], ['sleep_05', 360]], loopSleep);
+        };
+        playSeq([['sleep_01', 420], ['sleep_02', 440], ['ib_b_06', 190], ['sleep_03', 280]], loopSleep);
+        return;
+      }
+
+      if (target === 'thinking') {
+        statePill.textContent = '🤔 Думает (thinking)';
+        stageHint.textContent = 'Нажми «Покой» или «Радость» для мягкого выхода';
+        setNote('Раздумья → Эврика!', 'Лапка к подбородку, знак вопроса, прищур и вспышка лампочки.', 'thinking_01 → 02 → цикл 03→04→05→06→07→08');
+        currentState = 'thinking';
+        let thinkTick = 0;
+        const loopThink = () => {
+          if (currentState !== 'thinking') return;
+          thinkTick += 1;
+          const seq = thinkTick % 2 === 0
+            ? [['thinking_03', 380], ['thinking_04', 340], ['thinking_06', 340], ['thinking_07', 520], ['thinking_08', 360], ['thinking_09', 260], ['thinking_01', 220], ['thinking_02', 220]]
+            : [['thinking_03', 420], ['thinking_04', 360], ['thinking_05', 420], ['thinking_06', 380], ['thinking_05', 360], ['thinking_04', 320]];
+          playSeq(seq, loopThink);
+        };
+        playSeq([['thinking_01', 160], ['thinking_02', 180]], loopThink);
+        return;
+      }
+
+      if (target === 'love') {
+        statePill.textContent = '💗 Влюблён (love)';
+        stageHint.textContent = 'Нажми «Покой», чтобы румянец плавно остыл';
+        setNote('Переход в Love', 'Из голубого через лаванду в нежно-розовые обнимашки с сердечками.', 'love_01 → 02 → 03 → цикл 04→05→06→07→05');
+        currentState = 'love';
+        const loopLove = () => {
+          if (currentState !== 'love') return;
+          playSeq([['love_03', 300], ['love_04', 280], ['love_05', 340], ['love_06', 300], ['love_07', 340], ['love_06', 280], ['love_05', 320], ['love_04', 260]], loopLove);
+        };
+        playSeq([['love_01', 160], ['love_02', 180], ['love_03', 200]], loopLove);
+        return;
+      }
+
+      if (target === 'ux') {
+        statePill.textContent = '🎨 UX-дизайнер (idle)';
+        stageHint.textContent = 'Дыхание, моргание и творческая искра на кончике стилуса';
+        setNote('Живой UX-маскот', 'Круглые очки, стилус, спокойное дыхание, быстрое моргание и искра идеи.', 'ux_01..09');
+        currentState = 'ux';
+        let uxTick = 0;
+        const loopUx = () => {
+          if (currentState !== 'ux') return;
+          uxTick += 1;
+          let seq = [['ux_01', 520], ['ux_02', 280], ['ux_01', 260], ['ux_03', 320]];
+          if (uxTick % 3 === 0) seq = [['ux_01', 460], ['ux_06', 240], ['ux_07', 480], ['ux_08', 380], ['ux_09', 360]];
+          else if (uxTick % 2 === 0) seq = [['ux_01', 480], ['ux_04', 75], ['ux_05', 105], ['ux_04', 75], ['ux_01', 560], ['ux_02', 260], ['ux_01', 240], ['ux_03', 300]];
+          playSeq(seq, loopUx);
+        };
+        playSeq([['ux_01', 180]], loopUx);
+        return;
+      }
+
+      if (target === 'qa') {
+        statePill.textContent = '🔍 QA-инженер (idle)';
+        stageHint.textContent = 'Дыхание, моргание и осмотр через лупу с бликом';
+        setNote('Живой QA-маскот', 'Мятный оттенок, лупа, зелёный бейдж, проверка и победная искра.', 'qa_01..09');
+        currentState = 'qa';
+        let qaTick = 0;
+        const loopQa = () => {
+          if (currentState !== 'qa') return;
+          qaTick += 1;
+          let seq = [['qa_01', 520], ['qa_02', 280], ['qa_01', 260], ['qa_03', 320]];
+          if (qaTick % 3 === 0) seq = [['qa_01', 460], ['qa_06', 260], ['qa_07', 480], ['qa_08', 400], ['qa_09', 360]];
+          else if (qaTick % 2 === 0) seq = [['qa_01', 480], ['qa_04', 75], ['qa_05', 105], ['qa_04', 75], ['qa_01', 560], ['qa_02', 260], ['qa_01', 240], ['qa_03', 300]];
+          playSeq(seq, loopQa);
+        };
+        playSeq([['qa_01', 180]], loopQa);
+      }
+    }
+
+    function runAutoDemo() {
+      stopTimers();
+      currentState = 'auto';
+      setActiveButtons('auto');
+      statePill.textContent = '▶ Авто-демо всей стейт-машины';
+      stageHint.textContent = 'Все 12 состояний: от покоя и радости до UX и QA';
+      setNote('Полное авто-демо', 'Все 14 листов (126 кадров с фазовкой) связаны в одну непрерывную историю.', 'idle → happy → celebrate → fire → oops → angry (+angry_b) → sad → thinking → love → ux → qa → sleep');
+
+      const seq = [
+        // Living idle + blink + glance (smoothed with ib_a_01/02/03)
+        ['idle_01', 560], ['ib_a_01', 150], ['idle_02', 180], ['idle_03', 380], ['idle_02', 160], ['ib_a_01', 140],
+        ['idle_01', 460], ['idle_05', 75], ['idle_06', 105], ['idle_05', 75],
+        ['idle_01', 420], ['ib_a_02', 130], ['idle_07', 580], ['ib_a_02', 110], ['idle_01', 130], ['ib_a_03', 130], ['idle_08', 580], ['idle_09', 500],
+        // Happy -> Celebrate (smoothed with ib_a_04..09)
+        ['happy_01', 120], ['ib_a_04', 95], ['happy_02', 110],
+        ['happy_03', 190], ['ib_a_05', 110], ['happy_04', 150], ['ib_a_06', 110], ['happy_05', 210], ['ib_a_06', 100], ['happy_04', 140], ['ib_a_07', 210], ['happy_04', 140],
+        ['happy_06', 210], ['ib_a_08', 115], ['happy_07', 195], ['happy_08', 195], ['happy_07', 195], ['happy_08', 220], ['ib_a_09', 150], ['happy_09', 500],
+        // Ignite -> Fire loop -> fire->oops steam-out
+        ['fire_01', 150], ['fire_02', 135], ['ib_b_01', 125], ['fire_03', 140], ['ib_b_02', 120], ['fire_04', 135], ['fire_06', 140], ['ib_b_03', 140],
+        ['fire_05', 165], ['ib_b_03', 155], ['ib_b_04', 165], ['ib_b_03', 155],
+        // Direct fire -> oops -> angry (with angry_b in-betweens)
+        ['oops_01', 260], ['oops_03', 320], ['oops_04', 280], ['oops_05', 300], ['oops_04', 260], ['oops_06', 320], ['oops_07', 380], ['oops_06', 260],
+        ['angry_02', 160], ['angry_03', 180], ['angry_b_01', 140], ['angry_04', 160], ['angry_b_02', 140], ['angry_05', 190], ['angry_b_03', 150], ['angry_b_04', 150], ['angry_05', 180], ['angry_b_05', 170], ['angry_06', 220], ['angry_b_06', 190], ['angry_07', 320], ['angry_b_07', 260], ['angry_b_08', 200], ['angry_b_09', 180], ['angry_08', 320],
+        // Sad tear & cheer up
+        ['sad_01', 240], ['sad_02', 280], ['sad_03', 340], ['sad_04', 300], ['sad_05', 300], ['sad_06', 320], ['sad_07', 380], ['sad_08', 340], ['sad_09', 260],
+        // Thinking -> Aha!
+        ['thinking_01', 160], ['thinking_02', 180], ['thinking_03', 380], ['thinking_04', 360], ['thinking_05', 360], ['thinking_06', 340], ['thinking_07', 520], ['thinking_08', 340], ['thinking_09', 240],
+        // Love pink hearts
+        ['love_01', 160], ['love_02', 180], ['love_03', 200], ['love_04', 280], ['love_05', 360], ['love_06', 300], ['love_07', 340], ['love_08', 240], ['love_09', 240],
+        // UX Designer idle + creative sparkle
+        ['ux_01', 420], ['ux_04', 75], ['ux_05', 105], ['ux_04', 75], ['ux_06', 240], ['ux_07', 460], ['ux_08', 360], ['ux_09', 240],
+        // QA Engineer idle + lens inspect
+        ['qa_01', 420], ['qa_04', 75], ['qa_05', 105], ['qa_04', 75], ['qa_06', 260], ['qa_07', 460], ['qa_08', 380], ['qa_09', 240],
+        // Sleep -> Bubble -> Wake (smoothed with ib_b_06..09, bubble pops only on wake!)
+        ['sleep_01', 420], ['sleep_02', 440], ['ib_b_06', 190], ['sleep_03', 280],
+        ['sleep_04', 460], ['sleep_05', 360], ['ib_b_07', 240], ['sleep_06', 580], ['ib_b_07', 240], ['sleep_05', 360],
+        ['sleep_07', 130], ['ib_b_08', 200], ['sleep_08', 360], ['ib_b_09', 180], ['sleep_09', 420],
+      ];
+      playSeq(seq, () => {
+        if (currentState === 'auto') runAutoDemo();
+      });
+    }
+
+    function pauseManual() {
+      stopTimers();
+      currentState = 'manual';
+      setActiveButtons('manual');
+      statePill.textContent = '⏸ Пауза (кликни по кадру на ленте)';
+    }
+
+    // Filmstrip UI
+    function renderStripTabs() {
+      const tabs = document.getElementById('stripTabs');
+      tabs.innerHTML = Object.entries(SHEETS).map(
+        ([key, meta]) => `<button type="button" class="chip ${activeStripSheet === key ? 'is-active' : ''}" data-sheet="${key}">${meta.title}</button>`
+      ).join('');
+      tabs.querySelectorAll('.chip').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeStripSheet = b.dataset.sheet;
+          renderStrip();
+        });
+      });
+    }
+
+    function highlightStrip(id) {
+      document.querySelectorAll('.frame-btn').forEach((btn) => {
+        btn.classList.toggle('is-current', btn.dataset.id === id);
+      });
+    }
+
+    function renderStrip() {
+      renderStripTabs();
+      const meta = SHEETS[activeStripSheet];
+      const strip = document.getElementById('filmstrip');
+      strip.innerHTML = meta.labels.map((label, i) => {
+        const id = `${activeStripSheet}_${String(i + 1).padStart(2, '0')}`;
+        return `
+          <button type="button" class="frame-btn ${shownId === id ? 'is-current' : ''}" data-id="${id}">
+            <img src="/molti/${id}.png" alt="${id}" />
+            <span>${i + 1}. ${label}</span>
+          </button>
+        `;
+      }).join('');
+      strip.querySelectorAll('.frame-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pauseManual();
+          showFrame(btn.dataset.id);
+          setNote(`Кадр ${btn.dataset.id}`, 'Режим покадрового просмотра.', `${btn.dataset.id}.png (384×384 RGBA)`);
+        });
+      });
+    }
+
+    // Tempo multiplier switcher
+    const fpsRow = document.getElementById('fpsRow');
+    [
+      [0.6, '0.6×'],
+      [0.8, '0.8×'],
+      [1, '1× (норма)'],
+      [1.25, '1.25×'],
+      [1.5, '1.5×'],
+    ].forEach(([val, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `chip ${val === speed ? 'is-active' : ''}`;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        speed = val;
+        fpsRow.querySelectorAll('.chip').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+      });
+      fpsRow.appendChild(b);
+    });
+
+    // State buttons
+    document.querySelectorAll('[data-state]').forEach((btn) => {
+      btn.addEventListener('click', () => goToState(btn.dataset.state));
+    });
+    document.getElementById('btnAuto').addEventListener('click', runAutoDemo);
+    document.getElementById('btnWake').addEventListener('click', () => goToState('idle'));
+    document.getElementById('btnPause').addEventListener('click', pauseManual);
+
+    // Interactive stage click
+    celStage.addEventListener('click', () => {
+      const now = Date.now();
+      pokeTimes = pokeTimes.filter((t) => now - t < 1500);
+      pokeTimes.push(now);
+
+      if (currentState === 'sleep') {
+        pokeTimes = [];
+        goToState('idle');
+      } else if (currentState === 'fire') {
+        pokeTimes = [];
+        goToState('idle');
+      } else if (pokeTimes.length >= 3) {
+        pokeTimes = [];
+        goToState('fire');
+      } else if (currentState === 'idle' || currentState === 'auto') {
+        goToState('happy');
+      } else if (currentState === 'happy') {
+        goToState('celebrate');
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').textContent = next === 'light' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = next === 'light' ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    // Initial boot: start calm and alive in living idle
+    renderStrip();
+    currentState = 'idle';
+    setActiveButtons('idle');
+    stageHint.textContent = 'Тапни для радости · 3 быстрых тапа: вспыхнет!';
+    runIdleCycle();
+  </script>
+</body>
+</html>

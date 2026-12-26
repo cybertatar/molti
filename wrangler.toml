@@ -1,0 +1,23 @@
+name = "molti"
+account_id = "568116208b35d013d9483e5f91f2b426"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Собранный Vite фронтенд. /api/*, /bot/* и /share-img/* обрабатывает воркер.
+[assets]
+directory = "./dist"
+run_worker_first = ["/api/*", "/bot/*", "/share-img/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "molti-db"
+database_id = "ffebe6b1-9658-4fb1-886b-ac7c733accb8"
+migrations_dir = "migrations"
+
+# Раз в минуту: вопросы дня и напоминания о стрике
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+WEBAPP_URL = "https://molti.tyncherov.workers.dev"
