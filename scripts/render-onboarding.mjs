@@ -17,7 +17,7 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 /** Снимает кадры варианта layout в PNG и возвращает папку с ними */
 async function frames(layout, scale) {
   const dir = mkdtempSync(join(tmpdir(), `onboarding-${layout}-`));
-  const page = await browser.newPage({ viewport: { width: 520, height: 540 }, deviceScaleFactor: scale });
+  const page = await browser.newPage({ viewport: { width: 520, height: 540 }, deviceScaleFactor: scale, locale: 'ru-RU' });
   await page.goto(`${base}?t=0&layout=${layout}`);
   await page.waitForSelector('.ob__app .streak');
   await page.evaluate(() => document.fonts.ready);

@@ -99,7 +99,7 @@ export function Carousel() {
         </div>
         <div className="goal">
           <span className="pixel">Цель</span>
-          <p>Учиться по 5 минут в день там, где дизайнеры и так проводят время, — в Telegram: урок, практика, повторение</p>
+          <p>Учиться короткими сессиями прямо в Telegram: урок, практика и повторение без лишнего шума</p>
         </div>
       </Slide>
 
@@ -332,7 +332,7 @@ export function Carousel() {
             ['Telegram Mini App', 'React + Vite, нативная тема Telegram, светлая и тёмная'],
             ['Cloudflare Workers + D1', 'API, бот и база в одном воркере — на бесплатном тарифе'],
             [`${Object.keys(illustrations).length} ${plural(Object.keys(illustrations).length, 'иллюстрация', 'иллюстрации', 'иллюстраций')} кодом`, 'вайрфреймы собираются из деталей и сами меняют цвета под тему'],
-            ['Больше 2400 автотестов', 'стрики, повторения, часовые пояса, шеринг и проверка каждого вопроса и урока: картинки, ссылки, разбор'],
+            ['Больше 5200 автотестов', 'стрики, повторения, часовые пояса, шеринг и проверка каждого вопроса и урока: картинки, ссылки, разбор'],
           ].map(([t, d]) => (
             <div key={t} className="tech__row">
               <b>{t}</b>
@@ -345,7 +345,7 @@ export function Carousel() {
       {/* 12. Призыв */}
       <Slide n={12} className="cta">
         <Tag>Попробовать</Tag>
-        <h2>Пять минут в день — и основы в голове</h2>
+        <h2>Короткие сессии каждый день, и база остаётся в голове</h2>
         <div className="cta__body">
           <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
           <div className="cta__link">
@@ -357,7 +357,7 @@ export function Carousel() {
         <div className="cta__cat">
           <Molti mood="celebrate" size={260} />
         </div>
-        <p className="note">Проект некоммерческий — для дизайн-сообщества</p>
+        <p className="note">Бесплатный тренажёр для дизайнеров и тестировщиков</p>
       </Slide>
     </div>
   );

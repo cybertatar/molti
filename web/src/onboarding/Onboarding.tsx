@@ -117,7 +117,7 @@ const SCENARIOS: Record<'chat' | 'wide', Scenario> = {
     ],
     bubbles: [
       { text: 'Привет! Жми сюда 👉', shown: [350, 1700] },
-      { text: 'Мур! Поехали 🐾', shown: [2300, 5400] },
+      { text: 'Поехали! ✨', shown: [2300, 5400] },
     ],
     taps: [{ target: 'menu', at: 1550 }],
     finger: [600, 1850],
@@ -140,7 +140,7 @@ const SCENARIOS: Record<'chat' | 'wide', Scenario> = {
     bubbles: [
       { text: 'Привет! Начнём? 👉', shown: [300, 1500] },
       { text: 'А теперь сюда 👉', shown: [2100, 3400] },
-      { text: 'Мур! Поехали 🐾', shown: [4100, 8100] },
+      { text: 'Поехали! ✨', shown: [4100, 8100] },
     ],
     taps: [
       { target: 'start', at: 1400 },
