@@ -10,7 +10,7 @@ import { trackById } from '../../../content/meta';
 import type { Profile } from '../../../src/api-types';
 import { Molti, type MoltiMood } from '../molti';
 import { Home } from '../screens/Home';
-import avatar from '../../../brand/molti-avatar-blue.png';
+import avatar from '../../../brand/bot-avatar.png';
 
 declare global {
   interface Window {
@@ -260,7 +260,7 @@ export function Onboarding() {
         <span className="ob__side ob__side--power" />
         <div className="ob__screen" style={{ width: SCREEN.width * SCREEN_SCALE, height: SCREEN.height * SCREEN_SCALE }}>
           <div className="ob__scaled" style={{ transform: `scale(${SCREEN_SCALE})` }}>
-            <Chat open={open} started={started} pressed={pressed} />
+            <Chat open={open} started={started} pressed={pressed} timeMs={t} />
             <div className="ob__app" style={{ transform: `translateY(${(1 - open) * 100}%)` }}>
               <div className="ob__tg-buttons">
                 <span>✕ Закрыть</span>
@@ -327,7 +327,7 @@ export function Onboarding() {
       <div className="ob__finger" style={{ left: pos.x, top: pos.y, opacity: finger, transform: `translate(-50%, -50%) scale(${1 - press * 0.2})` }} />
 
       <div className="ob__cat" style={{ transform: `translateY(${-jump - breathe}px)` }}>
-        <Molti mood={mood} size={scenario.cat} />
+        <Molti mood={mood} size={scenario.cat} timeMs={t} />
       </div>
       {scenario.bubbles.map(({ text, shown: [from, to] }) => (
         <Bubble key={text} scale={pop(span(t, from, from + 400)) * (1 - span(t, to, to + 150))}>
@@ -349,7 +349,7 @@ function Bubble({ scale, children }: { scale: number; children: string }) {
 }
 
 /** Чат с ботом в современном Telegram для iOS: прозрачный статус-бар, стеклянные капсулы шапки и поля ввода */
-function Chat({ open, started, pressed }: { open: number; started: number; pressed: Record<Target, number> }) {
+function Chat({ open, started, pressed, timeMs }: { open: number; started: number; pressed: Record<Target, number>; timeMs: number }) {
   return (
     <div className="ob__chat" style={{ filter: `brightness(${1 - open * 0.35})` }}>
       <div className="ob__wallpaper" aria-hidden />
@@ -381,10 +381,10 @@ function Chat({ open, started, pressed }: { open: number; started: number; press
         <div className="ob__layer ob__empty" style={{ opacity: clamp(1 - started * 2) }}>
           <div className="ob__about">
             <div className="ob__about-pic">
-              <Molti mood="idle" size={64} />
+              <Molti mood="idle" size={64} timeMs={timeMs} />
             </div>
             <b>Что умеет этот бот?</b>
-            <p>Тренажёр по UX/UI и QA с Мольти. Короткие уроки и тесты с разбором каждого ответа.</p>
+            <p>Тренажёр по IT-профессиям с Мольти. Короткие уроки и тесты с разбором каждого ответа.</p>
           </div>
           <div className="ob__start-row">
             <span className="ob__glass ob__start" style={{ transform: `scale(${1 - pressed.start * 0.05})` }}>
@@ -399,7 +399,7 @@ function Chat({ open, started, pressed }: { open: number; started: number; press
               /start<span className="ob__time">10:24 ✓✓</span>
             </div>
             <div className="ob__bubble">
-              Привет, Аня! 👋 Я Мольти, твой помощник по&nbsp;UX/UI и&nbsp;QA
+              Привет, Аня! 👋 Я Мольти, твой помощник по&nbsp;IT-профессиям
               <br />
               <br />
               Тесты, разборы и стрик — в приложении.

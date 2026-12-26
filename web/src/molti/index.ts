@@ -1,5 +1,6 @@
 export { Molti, type MoltiProps } from './Molti';
 export {
+  frameAtTime,
   framesNeededForMood,
   frameUrl,
   loopSequence,

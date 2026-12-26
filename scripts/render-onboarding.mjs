@@ -21,6 +21,7 @@ async function frames(layout, scale) {
   await page.goto(`${base}?t=0&layout=${layout}`);
   await page.waitForSelector('.ob__app .streak');
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => {}))));
   const frame = page.locator('.ob');
   // У каждого варианта своя длина цикла: страница сообщает её сама
   const duration = await page.evaluate(() => window.obDuration);

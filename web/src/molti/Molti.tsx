@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  frameAtTime,
   framesNeededForMood,
   frameUrl,
   loopSequence,
@@ -45,6 +46,7 @@ export interface MoltiProps {
   mood?: MoltiMood;
   size?: number;
   speed?: number;
+  timeMs?: number;
   animated?: boolean;
   interactive?: boolean;
   format?: AssetFormat;
@@ -61,6 +63,7 @@ export function Molti({
   mood = 'idle',
   size = 64,
   speed = 1,
+  timeMs,
   animated = true,
   interactive = false,
   format = 'png',
@@ -99,7 +102,8 @@ export function Molti({
     for (const id of frameIds) preloadFrame(frameUrl(id, format));
   }, [frameIds, format]);
 
-  const shouldAnimate = animated && !reducedMotion && !pageHidden && MOLTI_ANIMATED_MOODS.has(activeMood);
+  const shouldAnimate =
+    timeMs === undefined && animated && !reducedMotion && !pageHidden && MOLTI_ANIMATED_MOODS.has(activeMood);
 
   useEffect(() => {
     if (!shouldAnimate) {
@@ -165,7 +169,8 @@ export function Molti({
     }
   };
 
-  const renderedFrames = frameIds.includes(shownFrame) ? frameIds : [shownFrame, ...frameIds];
+  const effectiveFrame = timeMs !== undefined ? frameAtTime(activeMood, timeMs, speed) : shownFrame;
+  const renderedFrames = frameIds.includes(effectiveFrame) ? frameIds : [effectiveFrame, ...frameIds];
 
   return (
     <span
@@ -183,7 +188,7 @@ export function Molti({
           aria-hidden="true"
           decoding="async"
           draggable={false}
-          className={`molti__frame${id === shownFrame ? ' is-visible' : ''}`}
+          className={`molti__frame${id === effectiveFrame ? ' is-visible' : ''}`}
         />
       ))}
     </span>

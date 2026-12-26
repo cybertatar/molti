@@ -476,6 +476,23 @@ export function framesNeededForMood(mood: MoltiMood, from: MoltiMood | null = nu
   return Array.from(seen);
 }
 
+/** Deterministic frame lookup at timeline timestamp `timeMs` (for frame-by-frame video renders). */
+export function frameAtTime(mood: MoltiMood, timeMs: number, speed = 1): string {
+  if (!MOLTI_ANIMATED_MOODS.has(mood)) return staticFrameFor(mood);
+  const safeSpeed = speed > 0 ? speed : 1;
+  const steps = loopSequence(mood, 1).map(
+    ([id, ms]) => [id, Math.max(40, Math.round(ms / safeSpeed))] as const,
+  );
+  const total = steps.reduce((sum, [, ms]) => sum + ms, 0);
+  if (total <= 0) return staticFrameFor(mood);
+  let pos = ((timeMs % total) + total) % total;
+  for (const [id, ms] of steps) {
+    if (pos < ms) return id;
+    pos -= ms;
+  }
+  return steps[steps.length - 1][0];
+}
+
 /** Interactive tap state transition helper. */
 export function nextInteractiveMood(current: MoltiMood, recentTapCount: number): MoltiMood {
   if (current === 'sleep' || current === 'fire') return 'idle';

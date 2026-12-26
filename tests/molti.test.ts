@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  frameAtTime,
   framesNeededForMood,
   frameUrl,
   loopSequence,
@@ -99,5 +100,16 @@ describe('Molti state machine', () => {
     expect(nextInteractiveMood('idle', 1)).toBe('happy');
     expect(nextInteractiveMood('happy', 1)).toBe('celebrate');
     expect(nextInteractiveMood('oops', 1)).toBe('idle');
+  });
+
+  it('resolves frames deterministically by timeline timestamp', () => {
+    const steps = loopSequence('idle', 1);
+    const total = steps.reduce((sum, [, ms]) => sum + ms, 0);
+    expect(frameAtTime('idle', 0)).toBe(steps[0][0]);
+    expect(frameAtTime('idle', 33)).toBe(steps[0][0]);
+    expect(frameAtTime('idle', total)).toBe(steps[0][0]);
+    expect(frameAtTime('idle', total + 33)).toBe(steps[0][0]);
+    expect(frameAtTime('idle', steps[0][1] + 5)).toBe(steps[1][0]);
+    expect(frameAtTime('idle', -10)).toBe(steps[steps.length - 1][0]);
   });
 });
