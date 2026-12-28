@@ -88,6 +88,8 @@ export interface Profile {
   onboardingDone: boolean;
   /** activeDays — сколько всего дней пользователь занимался; freezes — сколько заморозок в запасе */
   streak: { current: number; best: number; todayDone: boolean; week: WeekDay[]; activeDays: number; freezes: number; freezePending: boolean };
+  /** Активность внутри выбранной профессии для нашивок (не влияет на общий стрик приложения) */
+  professionActivity?: { activeDays: number; bestStreak: number };
   /** attempts и correct — все ответы в теме, включая повторные: по ним считается точность. */
   tracks: { id: TrackId; total: number; answered: number; mastered: number; attempts: number; correct: number }[];
   /** Точность по 6 осям радара активной профессии (для точного отображения на радаре в профиле) */

@@ -6,7 +6,7 @@ import { pickDailyQuestion, pickDiagnosticSession, pickTrackSession, pickWarmupS
 import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticAxesForProfession, diagnosticLevel, matchesAxis, QA_DIAGNOSTIC_AXES, scoreDiagnostic } from '../src/diagnostic';
 import { nextRoadmapLesson, PM_ROADMAP_STAGES, QA_ROADMAP_STAGES, ROADMAP_STAGES, roadmapStagesForProfession } from '../src/roadmap';
 import { shareContent } from '../src/share';
-import { applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
+import { activitySummaryFromDates, applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
 import { searchLessons } from '../src/lesson-search';
 import { addDays, localDate, nextOccurrence, zonedToUtc } from '../src/time';
 import { plural } from '../src/bot';
@@ -794,6 +794,30 @@ describe('награды по профессиям', () => {
     expect(uxAwards.find((a) => a.id === 'streak-3')?.unlocked).toBe(true);
     expect(pmAwards.every((a) => !a.unlocked)).toBe(true);
     expect(qaAwards.every((a) => !a.unlocked)).toBe(true);
+  });
+
+  it('считает активность и стрик для нашивок по текущей профессии, а не по общему стрику', () => {
+    expect(activitySummaryFromDates([])).toEqual({ activeDays: 0, bestStreak: 0 });
+    expect(activitySummaryFromDates(['2026-12-29'])).toEqual({ activeDays: 1, bestStreak: 1 });
+    expect(activitySummaryFromDates(['2026-12-25', '2026-12-23', '2026-12-24', '2026-12-24', '2026-12-27'])).toEqual({
+      activeDays: 4,
+      bestStreak: 3,
+    });
+
+    const pmOneLesson = evaluateAwards(
+      baseProfile({
+        profession: 'pm',
+        lessonsRead: ['pmf-role'],
+        professionActivity: { activeDays: 1, bestStreak: 1 },
+        streak: { current: 14, best: 14, todayDone: true, week: [], activeDays: 50, freezes: 0, freezePending: false },
+      }),
+      'ru',
+    );
+    const byId = new Map(pmOneLesson.map((a) => [a.id, a]));
+    for (const id of ['streak-3', 'streak-7', 'streak-14', 'streak-30', 'days-10', 'days-50']) {
+      expect(byId.get(id)?.current).toBe(1);
+      expect(byId.get(id)?.unlocked).toBe(false);
+    }
   });
 });
 

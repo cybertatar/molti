@@ -273,6 +273,22 @@ export async function lessonsRead(db: D1Database, userId: number): Promise<strin
   return results.map((r) => r.lesson_id);
 }
 
+export async function lessonsReadWithDates(db: D1Database, userId: number): Promise<{ lessonId: string; readAt: number }[]> {
+  const { results } = await db
+    .prepare('SELECT lesson_id, read_at FROM lesson_reads WHERE user_id = ?')
+    .bind(userId)
+    .all<{ lesson_id: string; read_at: number }>();
+  return results.map((r) => ({ lessonId: r.lesson_id, readAt: r.read_at }));
+}
+
+export async function answerLogTimestamps(db: D1Database, userId: number): Promise<{ questionId: string; createdAt: number }[]> {
+  const { results } = await db
+    .prepare('SELECT question_id, created_at FROM answer_log WHERE user_id = ?')
+    .bind(userId)
+    .all<{ question_id: string; created_at: number }>();
+  return results.map((r) => ({ questionId: r.question_id, createdAt: r.created_at }));
+}
+
 export interface StampRecord {
   stampedAt: number;
   tilt: number;

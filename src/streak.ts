@@ -104,3 +104,21 @@ export function streakAtRisk(s: StreakState, today: string): boolean {
   const available = Math.max(0, Math.min(MAX_FREEZES, s.freezes ?? 0));
   return gap >= 1 && gap - 1 <= available;
 }
+
+/** Считает число уникальных активных дней и лучший подряд стрик по набору дат YYYY-MM-DD. */
+export function activitySummaryFromDates(dates: Iterable<string>): { activeDays: number; bestStreak: number } {
+  const sorted = [...new Set(dates)].sort();
+  if (sorted.length === 0) return { activeDays: 0, bestStreak: 0 };
+
+  let bestStreak = 1;
+  let run = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    if (addDays(sorted[i - 1], 1) === sorted[i]) {
+      run += 1;
+      if (run > bestStreak) bestStreak = run;
+    } else {
+      run = 1;
+    }
+  }
+  return { activeDays: sorted.length, bestStreak };
+}

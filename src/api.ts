@@ -1,7 +1,7 @@
 import { Api, InlineKeyboard, InputFile } from 'grammy';
 import type { InlineQueryResult } from 'grammy/types';
 import { Hono } from 'hono';
-import { lessonById, questionById, questions, questionsByTrack, trackById, trackProfession, tracksForProfession, type ProfessionId, type TrackId } from '../content';
+import { lessonById, lessonProfession, questionById, questions, questionsByTrack, trackById, trackProfession, tracksForProfession, type ProfessionId, type TrackId } from '../content';
 import { diagnosticAxesForProfession, matchesAxis } from './diagnostic';
 import { DONATE_AMOUNTS, PRO_PLANS, type CompleteResponse, type DonateResponse, type HistoryResponse, type ProInvoiceResponse, type ProPlanId, type Profile, type ReportRequest, type SessionRequest, type SettingsPatch, type ShareRequest, type ShareResponse, type SuggestRequest } from './api-types';
 import { validateInitData, type TelegramUser } from './auth';
@@ -11,6 +11,7 @@ import {
   activityDates,
   addReport,
   addSuggestion,
+  answerLogTimestamps,
   claimStamp,
   consumeIosLinkCode,
   createPromoCode,
@@ -25,6 +26,7 @@ import {
   history,
   lastDonationAt,
   lessonsRead,
+  lessonsReadWithDates,
   getConfig,
   markLessonRead,
   mergeIosProgress,
@@ -51,8 +53,8 @@ import { pickDiagnosticSession, pickReviewSession, pickTrackSession, pickWarmupS
 import { decodeShareImage, shareCaption, shareContent, sharePlainText } from './share';
 import { weakTopics } from './stats';
 import { pauseUntil, recordActivity, recordAnswer, today, updateSettings } from './service';
-import { streakFreezePending, visibleStreak } from './streak';
-import { addDays, isValidTime, isValidTimeZone } from './time';
+import { activitySummaryFromDates, streakFreezePending, visibleStreak } from './streak';
+import { addDays, isValidTime, isValidTimeZone, localDate } from './time';
 
 type Ctx = { Bindings: Env; Variables: { user: UserRow } };
 
@@ -579,14 +581,29 @@ api.get('/me', async (c) => {
   // Неделя с понедельника, как в календаре
   const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
   const monday = addDays(date, -weekday);
-  const [active, frozen, activeDays, read, donated, stampsMap] = await Promise.all([
+  const [active, frozen, activeDays, readEntries, answerLogs, donated, stampsMap] = await Promise.all([
     activityDates(c.env.DB, user.id, monday),
     frozenDates(c.env.DB, user.id, monday),
     activityCount(c.env.DB, user.id),
-    lessonsRead(c.env.DB, user.id),
+    lessonsReadWithDates(c.env.DB, user.id),
+    answerLogTimestamps(c.env.DB, user.id),
     donatedTotal(c.env.DB, user.id),
     userStamps(c.env.DB, user.id),
   ]);
+  const read = readEntries.map((r) => r.lessonId);
+  const profDates = new Set<string>();
+  for (const entry of answerLogs) {
+    const q = questionById.get(entry.questionId);
+    if (q && profTrackIds.has(q.track)) {
+      profDates.add(localDate(user.tz, entry.createdAt));
+    }
+  }
+  for (const entry of readEntries) {
+    if (lessonById.has(entry.lessonId) && lessonProfession(entry.lessonId) === profession) {
+      profDates.add(localDate(user.tz, entry.readAt));
+    }
+  }
+  const professionActivity = activitySummaryFromDates(profDates);
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(monday, i);
     return { date: d, active: active.has(d), frozen: frozen.has(d) || undefined, isToday: d === date };
@@ -626,6 +643,7 @@ api.get('/me', async (c) => {
       freezes: user.streak_freezes,
       freezePending: streakFreezePending(streakState, date),
     },
+    professionActivity,
     tracks: profTracks.map((tr) => {
       const pool = questionsByTrack(tr.id);
       const states = pool.map((q) => answers.get(q.id)).filter((a) => a !== undefined);

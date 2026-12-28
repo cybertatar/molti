@@ -92,8 +92,16 @@ export function evaluateAwards(profile: Profile, lang: AwardLang): Award[] {
     }
   }
   const hasProfessionActivity = totalAttempts > 0 || lessonsCount > 0;
-  const bestStreak = hasProfessionActivity ? Math.max(profile.streak.current, profile.streak.best) : 0;
-  const activeDays = hasProfessionActivity ? profile.streak.activeDays : 0;
+  const bestStreak = profile.professionActivity
+    ? profile.professionActivity.bestStreak
+    : hasProfessionActivity
+      ? Math.max(profile.streak.current, profile.streak.best)
+      : 0;
+  const activeDays = profile.professionActivity
+    ? profile.professionActivity.activeDays
+    : hasProfessionActivity
+      ? profile.streak.activeDays
+      : 0;
   const accPct = totalAttempts >= 20 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
   const base: Omit<Award, 'unlocked'>[] = [
