@@ -38,6 +38,9 @@ export const warmupPool: Record<SectionId, string[]> = {
   'qa-base': ['qaf-005', 'qaf-009', 'qap-005', 'qat-002', 'qab-001'],
   'qa-design': ['qaw-001', 'qaw-009', 'qad-005', 'qaa-005', 'qas-001'],
   'qa-practice': ['qam-001', 'qasec-001', 'qasec-009', 'qapa-009', 'qaau-005'],
+  'pm-discovery': ['pmf-014', 'pmf-027', 'pmd-002', 'pmd-014', 'pmm-002'],
+  'pm-analytics': ['pmmet-014', 'pmmet-027', 'pmexp-027', 'pmue-002', 'pmgr-001'],
+  'pm-delivery': ['pmdel-027', 'pmdoc-002', 'pmst-002', 'pmai-002', 'pmai-014'],
 };
 
 /** Сколько вопросов разминки берём из каждого раздела UX (для обратной совместимости) */
@@ -47,4 +50,5 @@ export const WARMUP_SHARE: Record<'ux' | 'guidelines' | 'figma', number> = { ux:
 export const WARMUP_SHARE_BY_PROFESSION: Record<ProfessionId, Partial<Record<SectionId, number>>> = {
   ux: { ux: 4, guidelines: 3, figma: 3 },
   qa: { 'qa-base': 4, 'qa-design': 3, 'qa-practice': 3 },
+  pm: { 'pm-discovery': 4, 'pm-analytics': 3, 'pm-delivery': 3 },
 };

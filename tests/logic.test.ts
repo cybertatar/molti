@@ -3,14 +3,14 @@ import { createHmac } from 'node:crypto';
 import { validateInitData } from '../src/auth';
 import { applyAnswer } from '../src/review';
 import { pickDailyQuestion, pickDiagnosticSession, pickTrackSession, pickWarmupSession } from '../src/select';
-import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticLevel, matchesAxis, QA_DIAGNOSTIC_AXES, scoreDiagnostic } from '../src/diagnostic';
-import { nextRoadmapLesson, QA_ROADMAP_STAGES, ROADMAP_STAGES } from '../src/roadmap';
+import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticAxesForProfession, diagnosticLevel, matchesAxis, QA_DIAGNOSTIC_AXES, scoreDiagnostic } from '../src/diagnostic';
+import { nextRoadmapLesson, PM_ROADMAP_STAGES, QA_ROADMAP_STAGES, ROADMAP_STAGES, roadmapStagesForProfession } from '../src/roadmap';
 import { shareContent } from '../src/share';
 import { applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
 import { searchLessons } from '../src/lesson-search';
 import { addDays, localDate, nextOccurrence, zonedToUtc } from '../src/time';
 import { plural } from '../src/bot';
-import { lessonProfession, lessons, questionById, questions, questionsByTrack, sections, trackById, trackProfession, tracks, tracksForProfession, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
+import { lessonProfession, lessons, questionById, questions, questionsByTrack, sections, sectionsForProfession, trackById, trackProfession, tracks, tracksForProfession, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
 import { REPORT_COMMENT_MAX, REPORT_REASONS, type Profile } from '../src/api-types';
 import { evaluateAwards } from '../web/src/awards';
 import { parseReport, reportText, type ReportRow } from '../src/reports';
@@ -689,6 +689,10 @@ describe('роадмап дизайнера', () => {
     const qaListed = QA_ROADMAP_STAGES.flatMap((s) => s.tracks);
     expect(new Set(qaListed).size).toBe(qaListed.length);
     expect(new Set(qaListed)).toEqual(new Set(tracksForProfession('qa').map((t) => t.id)));
+
+    const pmListed = PM_ROADMAP_STAGES.flatMap((s) => s.tracks);
+    expect(new Set(pmListed).size).toBe(pmListed.length);
+    expect(new Set(pmListed)).toEqual(new Set(tracksForProfession('pm').map((t) => t.id)));
   });
 
   it('nextRoadmapLesson возвращает первый непрочитанный урок по порядку этапов', () => {
@@ -759,5 +763,78 @@ describe('награды по профессиям', () => {
     expect(uxAwards.find((a) => a.id === 'lessons-25')?.unlocked).toBe(true);
     expect(qaAwards.find((a) => a.id === 'lessons-25')?.current).toBe(0);
     expect(qaAwards.find((a) => a.id === 'lessons-25')?.unlocked).toBe(false);
+  });
+});
+
+describe('профессия PM', () => {
+  it('содержит 12 тем, 3 раздела и 5 этапов роадмапа', () => {
+    expect(tracksForProfession('pm')).toHaveLength(12);
+    expect(sectionsForProfession('pm')).toHaveLength(3);
+    expect(roadmapStagesForProfession('pm')).toHaveLength(5);
+    expect(lessonProfession('pmf-role')).toBe('pm');
+  });
+
+  it('разминка PM возвращает 10 уникальных вопросов из PM-треков', () => {
+    const picked = pickWarmupSession(questionById, new Map(), () => 0.42, 'pm');
+    expect(picked).toHaveLength(10);
+    expect(new Set(picked).size).toBe(10);
+    for (const id of picked) {
+      const q = questionById.get(id)!;
+      expect(trackProfession(q.track)).toBe('pm');
+    }
+  });
+
+  it('диагностика PM возвращает 18 уникальных вопросов по всем 6 осям', () => {
+    const pmQuestions = questions.filter((q) => trackProfession(q.track) === 'pm');
+    const picked = pickDiagnosticSession(pmQuestions, new Map(), () => 0.37, 'pm');
+    expect(picked).toHaveLength(18);
+    expect(new Set(picked).size).toBe(18);
+    const axes = diagnosticAxesForProfession('pm');
+    expect(axes).toHaveLength(6);
+    for (const axis of axes) {
+      const hits = picked.filter((id) => {
+        const q = questionById.get(id)!;
+        return matchesAxis(axis, q.track, q.topic);
+      });
+      expect(hits.length).toBe(DIAGNOSTIC_PER_AXIS);
+    }
+  });
+
+  it('роадмап и награды PM адаптированы на RU и EN', () => {
+    const first = nextRoadmapLesson(lessons, new Set(), 'pm')!;
+    expect(first.stage.code).toBe('01');
+    expect(first.track).toBe('pm-fundamentals');
+
+    const pmProfile: Profile = {
+      firstName: 'Даниил',
+      profession: 'pm',
+      onboardingDone: true,
+      streak: { current: 5, best: 5, todayDone: true, week: [], activeDays: 50, freezes: 0, freezePending: false },
+      tracks: [],
+      reviewDue: 0,
+      weakTopics: [],
+      lessonsRead: [],
+      lastTrack: null,
+      supporter: false,
+      energy: { current: 5, max: 5, nextAt: null, fullAt: null, unlimited: false },
+      premium: { active: false, tier: 'none', until: null, lifetime: false },
+      settings: {
+        dailyEnabled: false,
+        dailyTime: '10:00',
+        reminderEnabled: false,
+        reminderTime: '20:00',
+        tz: 'Europe/Moscow',
+        pausedUntil: null,
+        canMessage: false,
+      },
+    };
+    const pmRu = new Map(evaluateAwards(pmProfile, 'ru').map((a) => [a.id, a]));
+    const pmEn = new Map(evaluateAwards(pmProfile, 'en').map((a) => [a.id, a]));
+    expect(pmRu.get('days-50')?.title).toBe('Марафонец PM');
+    expect(pmEn.get('days-50')?.title).toBe('PM Marathon');
+    expect(pmRu.get('accuracy-85')?.title).toBe('Точный фокус');
+    expect(pmEn.get('accuracy-85')?.title).toBe('Sharp Focus');
+    expect(pmRu.get('correct-500')?.title).toBe('Легенда PM');
+    expect(pmEn.get('correct-500')?.title).toBe('PM Legend');
   });
 });

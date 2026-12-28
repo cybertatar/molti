@@ -1,4 +1,4 @@
-export type ProfessionId = 'ux' | 'qa';
+export type ProfessionId = 'ux' | 'qa' | 'pm';
 
 export type CatalogProfessionId = 'ux' | 'qa' | 'pm' | 'analytics' | 'frontend' | 'backend' | 'mobile' | 'ai';
 
@@ -39,9 +39,21 @@ export type TrackId =
   | 'qa-mobile'
   | 'qa-security'
   | 'qa-perf-a11y'
-  | 'qa-automation';
+  | 'qa-automation'
+  | 'pm-fundamentals'
+  | 'pm-discovery'
+  | 'pm-prioritization'
+  | 'pm-market'
+  | 'pm-metrics'
+  | 'pm-experiments'
+  | 'pm-unit-econ'
+  | 'pm-growth'
+  | 'pm-delivery'
+  | 'pm-docs'
+  | 'pm-stakeholders'
+  | 'pm-ai-products';
 
-export type SectionId = 'ux' | 'guidelines' | 'figma' | 'qa-base' | 'qa-design' | 'qa-practice';
+export type SectionId = 'ux' | 'guidelines' | 'figma' | 'qa-base' | 'qa-design' | 'qa-practice' | 'pm-discovery' | 'pm-analytics' | 'pm-delivery';
 
 export interface Link {
   title: string;

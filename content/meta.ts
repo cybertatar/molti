@@ -54,12 +54,12 @@ export const PROFESSIONS_CATALOG: ProfessionCatalogItem[] = [
   },
   {
     id: 'pm',
-    available: false,
+    available: true,
     emoji: '🧭',
     titleRu: 'Продакт-менеджер',
     titleEn: 'Product Manager',
-    subtitleRu: 'Метрики и Discovery',
-    subtitleEn: 'Metrics & Discovery',
+    subtitleRu: '12 тем · 48 уроков',
+    subtitleEn: '12 topics · 48 lessons',
   },
   {
     id: 'analytics',
@@ -380,6 +380,102 @@ export const tracks: Track[] = [
     art: 'track-qa-automation',
     emoji: '🤖',
   },
+  {
+    id: 'pm-fundamentals',
+    profession: 'pm',
+    title: 'Роль продакта и основы',
+    description: 'Product Trio, 4 риска продукта, Outcome vs Output и Product-Market Fit.',
+    art: 'track-pm-fundamentals',
+    emoji: '🧭',
+  },
+  {
+    id: 'pm-discovery',
+    profession: 'pm',
+    title: 'Product Discovery и JTBD',
+    description: 'Дерево возможностей, интервью, Jobs To Be Done и проверка гипотез.',
+    art: 'track-pm-discovery',
+    emoji: '🔍',
+  },
+  {
+    id: 'pm-prioritization',
+    profession: 'pm',
+    title: 'Приоритизация и роадмап',
+    description: 'RICE, ICE, Kano, Cost of Delay и роадмап от целей вместо списка фич.',
+    art: 'track-pm-prioritization',
+    emoji: '⚖️',
+  },
+  {
+    id: 'pm-market',
+    profession: 'pm',
+    title: 'Стратегия, рынок и GTM',
+    description: 'TAM/SAM/SOM, позиционирование, монетизация и запуск на рынок.',
+    art: 'track-pm-market',
+    emoji: '🌍',
+  },
+  {
+    id: 'pm-metrics',
+    profession: 'pm',
+    title: 'Продуктовые метрики',
+    description: 'North Star, иерархия метрик, воронки AARRR и когортный Retention.',
+    art: 'track-pm-metrics',
+    emoji: '📈',
+  },
+  {
+    id: 'pm-experiments',
+    profession: 'pm',
+    title: 'A/B-тесты и эксперименты',
+    description: 'Дизайн эксперимента, MDE, p-value, SRM, Peeking и анализ результатов.',
+    art: 'track-pm-experiments',
+    emoji: '🧪',
+  },
+  {
+    id: 'pm-unit-econ',
+    profession: 'pm',
+    title: 'Юнит-экономика и финансы',
+    description: 'CAC, LTV, Payback Period, маржинальность, Churn и P&L продукта.',
+    art: 'track-pm-unit-econ',
+    emoji: '💰',
+  },
+  {
+    id: 'pm-growth',
+    profession: 'pm',
+    title: 'Growth и петли роста',
+    description: 'Growth Loops, онбординг, активация, PLG и виральные механики.',
+    art: 'track-pm-growth',
+    emoji: '🚀',
+  },
+  {
+    id: 'pm-delivery',
+    profession: 'pm',
+    title: 'Delivery и Agile-процессы',
+    description: 'Scrum, Kanban, Shape Up, вертикальные слайсы и релизный менеджмент.',
+    art: 'track-pm-delivery',
+    emoji: '⚙️',
+  },
+  {
+    id: 'pm-docs',
+    profession: 'pm',
+    title: 'PRD, спеки и декомпозиция',
+    description: 'Требования к фиче, User Stories, Acceptance Criteria и edge-кейсы.',
+    art: 'track-pm-docs',
+    emoji: '📝',
+  },
+  {
+    id: 'pm-stakeholders',
+    profession: 'pm',
+    title: 'Стейкхолдеры и команда',
+    description: 'Матрица влияния, переговоры, отказ от плохих идей и питчинг.',
+    art: 'track-pm-stakeholders',
+    emoji: '🤝',
+  },
+  {
+    id: 'pm-ai-products',
+    profession: 'pm',
+    title: 'AI-продукты и LLM',
+    description: 'Промпты, RAG vs Fine-tuning, evals, галлюцинации и AI-экономика.',
+    art: 'track-pm-ai-products',
+    emoji: '✨',
+  },
 ];
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
@@ -390,13 +486,17 @@ export const sections: Section[] = [
   { id: 'qa-base', profession: 'qa', title: 'Фундамент и процессы', tracks: ['qa-fundamentals', 'qa-agile-process', 'qa-test-design', 'qa-docs-bugs'] },
   { id: 'qa-design', profession: 'qa', title: 'Web, API и SQL', tracks: ['qa-web-http', 'qa-devtools', 'qa-api-testing', 'qa-sql-db'] },
   { id: 'qa-practice', profession: 'qa', title: 'Mobile, Security и AQA', tracks: ['qa-mobile', 'qa-security', 'qa-perf-a11y', 'qa-automation'] },
+  { id: 'pm-discovery', profession: 'pm', title: 'Discovery и стратегия', tracks: ['pm-fundamentals', 'pm-discovery', 'pm-prioritization', 'pm-market'] },
+  { id: 'pm-analytics', profession: 'pm', title: 'Метрики, экономика и рост', tracks: ['pm-metrics', 'pm-experiments', 'pm-unit-econ', 'pm-growth'] },
+  { id: 'pm-delivery', profession: 'pm', title: 'Delivery, команда и AI', tracks: ['pm-delivery', 'pm-docs', 'pm-stakeholders', 'pm-ai-products'] },
 ];
 
 export const trackById = new Map(tracks.map((t) => [t.id, t]));
 
 export const trackProfession = (id: TrackId): ProfessionId => trackById.get(id)?.profession ?? 'ux';
 
-export const lessonProfession = (lessonId: string): ProfessionId => (lessonId.startsWith('qa') ? 'qa' : 'ux');
+export const lessonProfession = (lessonId: string): ProfessionId =>
+  lessonId.startsWith('pm') ? 'pm' : lessonId.startsWith('qa') ? 'qa' : 'ux';
 
 export const tracksForProfession = (p: ProfessionId): Track[] => tracks.filter((t) => (t.profession ?? 'ux') === p);
 

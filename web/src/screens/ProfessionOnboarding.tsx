@@ -70,8 +70,8 @@ export function ProfessionGrid({ selected, onSelect, disabled, compact }: GridPr
     if (!available) {
       setSoonNotice(
         tr(
-          `«${title}» скоро откроем! Сейчас доступны UX/UI и QA.`,
-          `"${title}" is coming soon! UX/UI and QA are open now.`,
+          `«${title}» скоро откроем! Сейчас доступны UX/UI, QA и PM.`,
+          `"${title}" is coming soon! UX/UI, QA, and PM are open now.`,
         ),
       );
       return;
@@ -133,6 +133,7 @@ type Level = 'beginner' | 'pro';
 const TRIAL_QUESTIONS: Record<ProfessionId, readonly string[]> = {
   ux: ['h-003', 'h-004', 'l-001'],
   qa: ['qaf-029', 'qat-024', 'qab-040'],
+  pm: ['pmf-001', 'pmp-001', 'pmmet-001'],
 };
 
 const BEGINNER_MICRO: Record<
@@ -197,6 +198,28 @@ const BEGINNER_MICRO: Record<
     fbOtherTitleEn: 'Sometimes it helps, but it won’t find the bug!',
     fbOtherRu: 'QA всегда начинает с простого: где нажали и что произошло. Именно с этого и начнём.',
     fbOtherEn: 'QA always starts simple: what was tapped and what happened. That is where we will start.',
+  },
+  pm: {
+    titleRu: 'С чего лучше начать новую фичу?',
+    titleEn: 'Where should a new feature start?',
+    cueType: 'chat',
+    optionsRu: [
+      'Уточнить, какую боль клиента она решает и как измерим эффект',
+      'Сразу поставить задачу в разработку на ближайший спринт',
+    ],
+    optionsEn: [
+      'Clarify which user problem it solves and how to measure impact',
+      'Send it straight to engineering for the next sprint',
+    ],
+    correct: 0,
+    fbRightTitleRu: 'Ты уже думаешь как продакт!',
+    fbRightTitleEn: 'You already think like a PM!',
+    fbRightRu: 'Сильный продакт сначала понимает ценность и метрику успеха, а потом выбирает решение.',
+    fbRightEn: 'Great PMs validate the problem and success metric before building a solution.',
+    fbOtherTitleRu: 'Так легко потратить спринт впустую!',
+    fbOtherTitleEn: 'Easy way to waste a sprint!',
+    fbOtherRu: 'Без проверки боли и метрики фича может не сдвинуть продукт. Начнём с того, как отбирать важное.',
+    fbOtherEn: 'Without a clear problem and metric, features miss the mark. We will start with finding what matters.',
   },
 };
 

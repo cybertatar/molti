@@ -230,7 +230,9 @@ export function Profile({ profile, onBack, onCalendar, onSettings, onBooklet, on
           tag:
             profession === 'qa'
               ? tr('QA-тренажёр, профиль', 'QA Trainer, Profile')
-              : tr('UX-тренажёр, профиль', 'UX Trainer, Profile'),
+              : profession === 'pm'
+                ? tr('PM-тренажёр, профиль', 'PM Trainer, Profile')
+                : tr('UX-тренажёр, профиль', 'UX Trainer, Profile'),
           name: identity.displayName,
           username: identity.username,
           streak: profile.streak.current,

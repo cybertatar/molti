@@ -527,6 +527,171 @@ const qaTrackArt: Record<string, Illustration> = {
   ),
 };
 
+const pmTrackArt: Record<string, Illustration> = {
+  'track-pm-fundamentals': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      circle(66, 56, 22, 'accent') +
+      text(66, 59, 'UX', { size: 9.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      circle(102, 56, 22, 'success') +
+      text(102, 59, 'Tech', { size: 8.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      circle(84, 38, 18, 'warning') +
+      text(84, 41, 'PM', { size: 9, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(150, 32, 'Outcome', 'success') +
+      pill(150, 60, '4 risks', 'accent') +
+      pill(222, 46, 'PMF', 'warning'),
+  ),
+  'track-pm-discovery': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(34, 28, 74, 20, 'accent', 6) +
+      text(71, 41, 'Outcome', { size: 8.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      path('M71 48v10M48 58h46M48 58v8M94 58v8', 'stroke-accent') +
+      rect(28, 66, 40, 18, 'block', 5) +
+      rect(74, 66, 40, 18, 'block', 5) +
+      pill(144, 30, 'JTBD', 'accent') +
+      pill(198, 30, 'OST', 'success') +
+      pill(144, 58, 'Interviews', 'warning') +
+      pill(226, 58, 'RAT', 'block'),
+  ),
+  'track-pm-prioritization': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(32, 30, 'RICE', 'accent') +
+      pill(84, 30, 'ICE', 'success') +
+      pill(128, 30, 'Kano', 'warning') +
+      rect(32, 58, 108, 18, 'block', 6) +
+      rect(32, 58, 86, 18, 'accent', 6) +
+      text(75, 70, 'Now', { size: 8.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      rect(152, 58, 70, 18, 'success', 6) +
+      text(187, 70, 'Next', { size: 8.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      rect(232, 58, 56, 18, 'block', 6) +
+      text(260, 70, 'Later', { size: 8.5, weight: 700, cls: 'ink', anchor: 'middle' }),
+  ),
+  'track-pm-market': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      circle(84, 56, 30, 'block') +
+      circle(84, 62, 22, 'accent') +
+      circle(84, 68, 13, 'success') +
+      text(84, 38, 'TAM', { size: 8, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(84, 51, 'SAM', { size: 7.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      text(84, 71, 'SOM', { size: 7, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(144, 30, 'GTM', 'accent') +
+      pill(194, 30, 'Pricing', 'success') +
+      pill(144, 58, 'Positioning', 'warning'),
+  ),
+  'track-pm-metrics': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(32, 28, 'North Star', 'accent') +
+      pill(116, 28, 'AARRR', 'success') +
+      path('M36 80 L76 66 L116 70 L166 48 L216 52 L274 34', 'stroke-accent-bold', 'fill="none"') +
+      circle(166, 48, 4, 'accent') +
+      circle(274, 34, 4, 'success'),
+  ),
+  'track-pm-experiments': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 28, 108, 56, 8) +
+      text(86, 48, 'Variant A', { size: 9, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(86, 68, '12.1%', { size: 13, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      card(156, 28, 108, 56, 8) +
+      text(210, 48, 'Variant B', { size: 9, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      text(210, 68, '14.8%', { size: 13, weight: 700, cls: 'success', anchor: 'middle' }) +
+      pill(226, 20, 'p < 0.05', 'accent'),
+  ),
+  'track-pm-unit-econ': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(40, 56, 54, 28, 'danger', 5) +
+      text(67, 50, 'CAC', { size: 9, weight: 700, cls: 'danger', anchor: 'middle' }) +
+      rect(112, 28, 54, 56, 'success', 5) +
+      text(139, 23, 'LTV', { size: 9, weight: 700, cls: 'success', anchor: 'middle' }) +
+      pill(192, 32, 'LTV > 3x CAC', 'accent') +
+      pill(192, 58, 'Payback', 'warning'),
+  ),
+  'track-pm-growth': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      circle(88, 56, 26, 'field-focus') +
+      path('M88 30 A26 26 0 1 1 63 64', 'stroke-accent-bold', 'fill="none"') +
+      text(88, 59, 'Loop', { size: 9.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      pill(144, 30, 'Activation', 'success') +
+      pill(144, 58, 'PLG', 'accent') +
+      pill(196, 58, 'Viral K', 'warning'),
+  ),
+  'track-pm-delivery': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 28, 76, 56, 7) +
+      text(70, 44, 'To Do', { size: 8.5, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      rect(42, 52, 56, 10, 'block', 3) +
+      rect(42, 66, 44, 10, 'block', 3) +
+      card(122, 28, 76, 56, 7) +
+      text(160, 44, 'Doing', { size: 8.5, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      rect(132, 52, 56, 14, 'accent', 4) +
+      card(212, 28, 76, 56, 7) +
+      text(250, 44, 'Done', { size: 8.5, weight: 700, cls: 'success', anchor: 'middle' }) +
+      rect(222, 52, 56, 10, 'success', 3) +
+      rect(222, 66, 56, 10, 'success', 3),
+  ),
+  'track-pm-docs': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 26, 118, 60, 7) +
+      text(44, 42, 'PRD', { size: 10, weight: 700, cls: 'ink' }) +
+      lines(44, 52, [86, 74, 60], 9, 4) +
+      pill(174, 30, 'User Story', 'accent') +
+      pill(174, 58, 'AC / Given-When', 'success'),
+  ),
+  'track-pm-stakeholders': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(34, 28, 66, 26, 'warning', 5) +
+      rect(104, 28, 66, 26, 'accent', 5) +
+      rect(34, 58, 66, 26, 'block', 5) +
+      rect(104, 58, 66, 26, 'success', 5) +
+      text(137, 44, 'Manage', { size: 8, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(194, 30, 'Align', 'accent') +
+      pill(194, 58, 'Say No', 'danger'),
+  ),
+  'track-pm-ai-products': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      icon('sparkle', 34, 30, 18, 'stroke-accent') +
+      pill(62, 30, 'Prompt', 'accent') +
+      pill(128, 30, 'RAG', 'success') +
+      pill(184, 30, 'Evals', 'warning') +
+      lines(34, 60, [140, 98], 10, 5) +
+      pill(212, 58, 'LLM Ops', 'block'),
+  ),
+};
+
 export const trackCovers: Record<string, Illustration> = {
   ...trackArt,
   ...aiUxTrackArt,
@@ -536,6 +701,7 @@ export const trackCovers: Record<string, Illustration> = {
   ...infoArchitectureTrackArt,
   ...motionUxTrackArt,
   ...platformTrackArt,
+  ...pmTrackArt,
   ...productMetricsTrackArt,
   ...prototypingTrackArt,
   ...qaTrackArt,

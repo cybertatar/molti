@@ -46,6 +46,15 @@ const PROFESSION_AWARDS: Record<ProfessionId, Record<string, ProfessionAwardOver
     'correct-100': { ru: '100 тест-кейсов', en: '100 Test Cases' },
     'correct-500': { ru: 'Легенда QA', en: 'QA Legend' },
   },
+  pm: {
+    'days-50': { ru: 'Марафонец PM', en: 'PM Marathon' },
+    'accuracy-85': { ru: 'Точный фокус', en: 'Sharp Focus', icon: 'target' },
+    'track-1': { ru: 'Первый релиз', en: 'First Ship' },
+    'track-5': { ru: 'Сильный бэклог', en: 'Strong Backlog' },
+    'lessons-25': { ru: 'Мастер Discovery', en: 'Discovery Reader' },
+    'correct-100': { ru: '100 гипотез', en: '100 Hypotheses' },
+    'correct-500': { ru: 'Легенда PM', en: 'PM Legend' },
+  },
 };
 
 export function evaluateAwards(profile: Profile, lang: AwardLang): Award[] {

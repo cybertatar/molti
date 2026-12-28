@@ -11,6 +11,7 @@ import type { Illustration } from './kit';
 import { lawsArt } from './laws';
 import { motionUxArt } from './motion-ux';
 import { platformsArt } from './platforms';
+import { pmArt } from './pm';
 import { productMetricsArt } from './product-metrics';
 import { prototypingArt } from './prototyping';
 import { qaArt } from './qa';
@@ -33,6 +34,7 @@ export const illustrations: Record<string, Illustration> = {
   ...heuristicsArt,
   ...lawsArt,
   ...platformsArt,
+  ...pmArt,
   ...wcagArt,
   ...systemsArt,
   ...writingArt,

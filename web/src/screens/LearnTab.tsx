@@ -167,10 +167,15 @@ export default function LearnTab({
                         'Уроки QA основаны на ISTQB CTFL 4.0, ISO/IEC 25010:2023, MDN, TMAP и Chrome DevTools Docs. После каждого есть 3 вопроса для закрепления.',
                         'QA lessons distill ISTQB CTFL 4.0, ISO/IEC 25010:2023, MDN, TMAP, and Chrome DevTools Docs, each followed by 3 practice questions.',
                       )
-                    : tr(
-                        'Уроки основаны на материалах NN/g, Laws of UX, Apple, Google, W3C и справки Figma. После каждого есть 3 вопроса для закрепления.',
-                        'Lessons distill NN/g, Laws of UX, Apple HIG, Material 3, W3C, and Figma docs into crisp reads, each followed by 3 practice questions.',
-                      )}
+                    : profession === 'pm'
+                      ? tr(
+                          'Уроки PM основаны на материалах SVPG (Марти Каган), Product Talk (Тереза Торрес), Reforge, книги Рона Кохави, Amplitude и Lenny’s Newsletter. После каждого есть 3 вопроса для закрепления.',
+                          'PM lessons distill SVPG, Product Talk, Reforge, Ron Kohavi’s experimentation guides, Amplitude, and Lenny’s Newsletter, each followed by 3 practice questions.',
+                        )
+                      : tr(
+                          'Уроки основаны на материалах NN/g, Laws of UX, Apple, Google, W3C и справки Figma. После каждого есть 3 вопроса для закрепления.',
+                          'Lessons distill NN/g, Laws of UX, Apple HIG, Material 3, W3C, and Figma docs into crisp reads, each followed by 3 practice questions.',
+                        )}
                 </p>
               </>
             );
@@ -345,10 +350,15 @@ function RoadmapCanvas({
               'Маршрут составлен по ISTQB CTFL 4.0, ISO/IEC 25010:2023, MDN и Chrome DevTools Docs. Все темы открыты, можно идти по порядку или прыгать в нужную.',
               'Curated from ISTQB CTFL 4.0, ISO/IEC 25010:2023, MDN, and Chrome DevTools Docs. Every topic is open.',
             )
-          : tr(
-              'Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты, можно идти по порядку или прыгать в нужную.',
-              'Curated from Google UX Certificate, roadmap.sh, and NN/g. Every topic is open, follow in order or jump straight in.',
-            )}
+          : profession === 'pm'
+            ? tr(
+                'Маршрут составлен по SVPG, Product Talk, Reforge, Amplitude и Lenny’s Newsletter. Все темы открыты, можно идти по порядку или прыгать в нужную.',
+                'Curated from SVPG, Product Talk, Reforge, Amplitude, and Lenny’s Newsletter. Every topic is open.',
+              )
+            : tr(
+                'Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты, можно идти по порядку или прыгать в нужную.',
+                'Curated from Google UX Certificate, roadmap.sh, and NN/g. Every topic is open, follow in order or jump straight in.',
+              )}
       </p>
     </div>
   );

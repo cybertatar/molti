@@ -14,7 +14,13 @@ export type DiagnosticAxisId =
   | 'qa-web'
   | 'qa-api-sql'
   | 'qa-mobile-sec'
-  | 'qa-perf-aqa';
+  | 'qa-perf-aqa'
+  | 'pm-discovery'
+  | 'pm-strategy'
+  | 'pm-metrics'
+  | 'pm-growth'
+  | 'pm-delivery'
+  | 'pm-leadership';
 
 export interface DiagnosticAxisDef {
   id: DiagnosticAxisId;
@@ -74,12 +80,34 @@ export const QA_DIAGNOSTIC_BUCKETS: { tracks: TrackId[]; topics?: string[]; coun
   { tracks: ['qa-perf-a11y', 'qa-automation'], count: 3 },
 ];
 
+export const PM_DIAGNOSTIC_AXES: DiagnosticAxisDef[] = [
+  { id: 'pm-discovery', label: 'База и Discovery', shortLabel: 'Discovery', tracks: ['pm-fundamentals', 'pm-discovery'] },
+  { id: 'pm-strategy', label: 'Стратегия и рынок', shortLabel: 'Стратегия', tracks: ['pm-prioritization', 'pm-market'] },
+  { id: 'pm-metrics', label: 'Метрики и A/B', shortLabel: 'Метрики', tracks: ['pm-metrics', 'pm-experiments'] },
+  { id: 'pm-growth', label: 'Экономика и рост', shortLabel: 'Рост', tracks: ['pm-unit-econ', 'pm-growth'] },
+  { id: 'pm-delivery', label: 'Delivery и спеки', shortLabel: 'Delivery', tracks: ['pm-delivery', 'pm-docs'] },
+  { id: 'pm-leadership', label: 'Люди и AI', shortLabel: 'Люди/AI', tracks: ['pm-stakeholders', 'pm-ai-products'] },
+];
+
+export const PM_DIAGNOSTIC_BUCKETS: { tracks: TrackId[]; topics?: string[]; count: number }[] = [
+  { tracks: ['pm-fundamentals', 'pm-discovery'], count: 3 },
+  { tracks: ['pm-prioritization', 'pm-market'], count: 3 },
+  { tracks: ['pm-metrics', 'pm-experiments'], count: 3 },
+  { tracks: ['pm-unit-econ', 'pm-growth'], count: 3 },
+  { tracks: ['pm-delivery', 'pm-docs'], count: 3 },
+  { tracks: ['pm-stakeholders', 'pm-ai-products'], count: 3 },
+];
+
 export function diagnosticAxesForProfession(p: ProfessionId = 'ux'): DiagnosticAxisDef[] {
-  return p === 'qa' ? QA_DIAGNOSTIC_AXES : DIAGNOSTIC_AXES;
+  if (p === 'qa') return QA_DIAGNOSTIC_AXES;
+  if (p === 'pm') return PM_DIAGNOSTIC_AXES;
+  return DIAGNOSTIC_AXES;
 }
 
 export function diagnosticBucketsForProfession(p: ProfessionId = 'ux'): { tracks: TrackId[]; topics?: string[]; count: number }[] {
-  return p === 'qa' ? QA_DIAGNOSTIC_BUCKETS : DIAGNOSTIC_BUCKETS;
+  if (p === 'qa') return QA_DIAGNOSTIC_BUCKETS;
+  if (p === 'pm') return PM_DIAGNOSTIC_BUCKETS;
+  return DIAGNOSTIC_BUCKETS;
 }
 
 export function matchesAxis(axis: DiagnosticAxisDef, track: TrackId, topic?: string): boolean {
@@ -89,7 +117,9 @@ export function matchesAxis(axis: DiagnosticAxisDef, track: TrackId, topic?: str
 }
 
 const stageByTrack = new Map<TrackId, RoadmapStage>(
-  [...ROADMAP_STAGES, ...roadmapStagesForProfession('qa')].flatMap((s) => s.tracks.map((t) => [t, s] as const)),
+  [...ROADMAP_STAGES, ...roadmapStagesForProfession('qa'), ...roadmapStagesForProfession('pm')].flatMap((s) =>
+    s.tracks.map((t) => [t, s] as const),
+  ),
 );
 
 export interface DiagnosticAxisScore {

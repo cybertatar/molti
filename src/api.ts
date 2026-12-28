@@ -468,8 +468,8 @@ api.post('/ios/sync', async (c) => {
     }>()
     .catch(() => ({} as Record<string, never>));
 
-  const incomingProfession: 'ux' | 'qa' | undefined =
-    body.profession === 'ux' || body.profession === 'qa' ? body.profession : undefined;
+  const incomingProfession: ProfessionId | undefined =
+    body.profession === 'ux' || body.profession === 'qa' || body.profession === 'pm' ? body.profession : undefined;
 
   const updated = await mergeIosProgress(
     c.env.DB,
@@ -519,7 +519,7 @@ api.post('/ios/sync', async (c) => {
   return c.json({
     firstName: updated.first_name ?? null,
     username: updated.username ?? null,
-    profession: updated.profession === 'qa' ? 'qa' : 'ux',
+    profession: updated.profession === 'pm' ? 'pm' : updated.profession === 'qa' ? 'qa' : 'ux',
     streak: {
       current: updated.streak_current ?? 0,
       best: updated.streak_best ?? 0,
@@ -544,7 +544,7 @@ api.post('/ios/logout', async (c) => {
 api.post('/profession', async (c) => {
   const user = c.get('user');
   const body = await c.req.json<{ profession?: string; completeOnboarding?: boolean }>().catch(() => ({} as { profession?: string; completeOnboarding?: boolean }));
-  if (body.profession !== 'ux' && body.profession !== 'qa') {
+  if (body.profession !== 'ux' && body.profession !== 'qa' && body.profession !== 'pm') {
     return c.json({ error: 'invalid_profession' }, 400);
   }
   const fields: Partial<UserRow> = { profession: body.profession };
@@ -567,7 +567,7 @@ api.post('/stamps/claim', async (c) => {
 
 api.get('/me', async (c) => {
   const user = c.get('user');
-  const profession: ProfessionId = user.profession === 'qa' ? 'qa' : 'ux';
+  const profession: ProfessionId = user.profession === 'pm' ? 'pm' : user.profession === 'qa' ? 'qa' : 'ux';
   const profTracks = tracksForProfession(profession);
   const profTrackIds = new Set(profTracks.map((t) => t.id));
   const profQuestions = questions.filter((q) => profTrackIds.has(q.track));
@@ -667,7 +667,7 @@ api.get('/me', async (c) => {
 
 api.post('/session', async (c) => {
   const user = c.get('user');
-  const profession: ProfessionId = user.profession === 'qa' ? 'qa' : 'ux';
+  const profession: ProfessionId = user.profession === 'pm' ? 'pm' : user.profession === 'qa' ? 'qa' : 'ux';
   const profTrackIds = new Set(tracksForProfession(profession).map((t) => t.id));
   const profQuestions = questions.filter((q) => profTrackIds.has(q.track));
   const body = await c.req.json<SessionRequest>();

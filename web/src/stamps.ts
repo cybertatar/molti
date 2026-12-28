@@ -83,6 +83,11 @@ const STAGE_TITLES_EN: Record<string, string> = {
   'qa-web': 'Web, HTTP & DevTools',
   'qa-backend': 'API, SQL & Mobile',
   'qa-scale': 'Security, Perf & AQA',
+  'pm-foundations': 'Basics & Discovery',
+  'pm-strategy': 'Prioritization & Market',
+  'pm-analytics': 'Metrics & Experiments',
+  'pm-economics': 'Economics & Growth',
+  'pm-execution': 'Delivery, People & AI',
 };
 
 export function buildBookletData(
@@ -189,8 +194,8 @@ export function buildBookletData(
 
   return {
     profession,
-    code: profession === 'qa' ? 'QA' : 'UX',
-    accent: profession === 'qa' ? '#0f766e' : '#1d4ed8',
+    code: profession === 'pm' ? 'PM' : profession === 'qa' ? 'QA' : 'UX',
+    accent: profession === 'pm' ? '#7c3aed' : profession === 'qa' ? '#0f766e' : '#1d4ed8',
     topicGroups,
     awardGroups,
     allTopics,

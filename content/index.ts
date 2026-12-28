@@ -13,6 +13,18 @@ import { higQuestions } from './hig';
 import { infoArchitectureQuestions } from './info-architecture';
 import { materialQuestions } from './material';
 import { motionUxQuestions } from './motion-ux';
+import { pmAiProductsQuestions } from './pm-ai-products';
+import { pmDeliveryQuestions } from './pm-delivery';
+import { pmDiscoveryQuestions } from './pm-discovery';
+import { pmDocsQuestions } from './pm-docs';
+import { pmExperimentsQuestions } from './pm-experiments';
+import { pmFundamentalsQuestions } from './pm-fundamentals';
+import { pmGrowthQuestions } from './pm-growth';
+import { pmMarketQuestions } from './pm-market';
+import { pmMetricsQuestions } from './pm-metrics';
+import { pmPrioritizationQuestions } from './pm-prioritization';
+import { pmStakeholdersQuestions } from './pm-stakeholders';
+import { pmUnitEconQuestions } from './pm-unit-econ';
 import { portfolioCritiqueQuestions } from './portfolio-critique';
 import { productMetricsQuestions } from './product-metrics';
 import { qaAgileProcessQuestions } from './qa-agile-process';
@@ -80,6 +92,18 @@ export const questions: Question[] = [
   ...qaSecurityQuestions,
   ...qaPerfA11yQuestions,
   ...qaAutomationQuestions,
+  ...pmFundamentalsQuestions,
+  ...pmDiscoveryQuestions,
+  ...pmPrioritizationQuestions,
+  ...pmMarketQuestions,
+  ...pmMetricsQuestions,
+  ...pmExperimentsQuestions,
+  ...pmUnitEconQuestions,
+  ...pmGrowthQuestions,
+  ...pmDeliveryQuestions,
+  ...pmDocsQuestions,
+  ...pmStakeholdersQuestions,
+  ...pmAiProductsQuestions,
 ];
 
 export const questionById = new Map(questions.map((q) => [q.id, q]));

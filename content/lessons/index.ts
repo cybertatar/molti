@@ -14,6 +14,18 @@ import { higLessons } from './hig';
 import { infoArchitectureLessons } from './info-architecture';
 import { materialLessons } from './material';
 import { motionUxLessons } from './motion-ux';
+import { pmAiProductsLessons } from './pm-ai-products';
+import { pmDeliveryLessons } from './pm-delivery';
+import { pmDiscoveryLessons } from './pm-discovery';
+import { pmDocsLessons } from './pm-docs';
+import { pmExperimentsLessons } from './pm-experiments';
+import { pmFundamentalsLessons } from './pm-fundamentals';
+import { pmGrowthLessons } from './pm-growth';
+import { pmMarketLessons } from './pm-market';
+import { pmMetricsLessons } from './pm-metrics';
+import { pmPrioritizationLessons } from './pm-prioritization';
+import { pmStakeholdersLessons } from './pm-stakeholders';
+import { pmUnitEconLessons } from './pm-unit-econ';
 import { portfolioCritiqueLessons } from './portfolio-critique';
 import { productMetricsLessons } from './product-metrics';
 import { qaAgileProcessLessons } from './qa-agile-process';
@@ -76,6 +88,18 @@ export const lessons: Lesson[] = [
   ...qaSecurityLessons,
   ...qaPerfA11yLessons,
   ...qaAutomationLessons,
+  ...pmFundamentalsLessons,
+  ...pmDiscoveryLessons,
+  ...pmPrioritizationLessons,
+  ...pmMarketLessons,
+  ...pmMetricsLessons,
+  ...pmExperimentsLessons,
+  ...pmUnitEconLessons,
+  ...pmGrowthLessons,
+  ...pmDeliveryLessons,
+  ...pmDocsLessons,
+  ...pmStakeholdersLessons,
+  ...pmAiProductsLessons,
 ];
 
 export const lessonById = new Map(lessons.map((l) => [l.id, l]));

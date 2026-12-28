@@ -99,8 +99,48 @@ export const QA_ROADMAP_STAGES: RoadmapStage[] = [
   },
 ];
 
+export const PM_ROADMAP_STAGES: RoadmapStage[] = [
+  {
+    code: '01',
+    id: 'pm-foundations',
+    title: 'База и Discovery',
+    subtitle: 'Product Trio, риски, интервью и JTBD',
+    tracks: ['pm-fundamentals', 'pm-discovery'],
+  },
+  {
+    code: '02',
+    id: 'pm-strategy',
+    title: 'Приоритизация и рынок',
+    subtitle: 'RICE, Kano, рынок и позиционирование',
+    tracks: ['pm-prioritization', 'pm-market'],
+  },
+  {
+    code: '03',
+    id: 'pm-analytics',
+    title: 'Метрики и эксперименты',
+    subtitle: 'North Star, воронки, когорты и A/B-тесты',
+    tracks: ['pm-metrics', 'pm-experiments'],
+  },
+  {
+    code: '04',
+    id: 'pm-economics',
+    title: 'Экономика и рост',
+    subtitle: 'CAC/LTV, Payback, петли роста и PLG',
+    tracks: ['pm-unit-econ', 'pm-growth'],
+  },
+  {
+    code: '05',
+    id: 'pm-execution',
+    title: 'Delivery, люди и AI',
+    subtitle: 'Спринты, PRD, стейкхолдеры и LLM-продукты',
+    tracks: ['pm-delivery', 'pm-docs', 'pm-stakeholders', 'pm-ai-products'],
+  },
+];
+
 export function roadmapStagesForProfession(p: ProfessionId = 'ux'): RoadmapStage[] {
-  return p === 'qa' ? QA_ROADMAP_STAGES : ROADMAP_STAGES;
+  if (p === 'qa') return QA_ROADMAP_STAGES;
+  if (p === 'pm') return PM_ROADMAP_STAGES;
+  return ROADMAP_STAGES;
 }
 
 export interface RoadmapNextStep {

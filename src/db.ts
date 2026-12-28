@@ -35,7 +35,7 @@ export interface UserRow {
   support_offered_at: number | null;
   /** id закреплённого сообщения «Поддержать проект»; 0 — не получилось, null — ещё не закрепляли */
   support_pin_id: number | null;
-  /** Активное направление обучения: 'ux' | 'qa' */
+  /** Активное направление обучения: 'ux' | 'qa' | 'pm' */
   profession: string;
   /** 1 — пользователь прошёл выбор направления при первом входе */
   onboarding_done: number;
@@ -570,7 +570,7 @@ export async function mergeIosProgress(
     streakCurrent?: number;
     streakBest?: number;
     lastActiveDate?: string | null;
-    profession?: 'ux' | 'qa';
+    profession?: 'ux' | 'qa' | 'pm';
     stamps?: Record<string, StampRecord>;
   },
   now: number,
@@ -658,7 +658,7 @@ export async function mergeIosProgress(
       : (user.streak_current ?? 0);
   const mergedLastDate = (useIncomingStreak ? incomingDate : user.last_active_date) ?? null;
 
-  if (!user.onboarding_done && (payload.profession === 'ux' || payload.profession === 'qa')) {
+  if (!user.onboarding_done && (payload.profession === 'ux' || payload.profession === 'qa' || payload.profession === 'pm')) {
     stmts.push(
       db
         .prepare('UPDATE users SET streak_current = ?, streak_best = ?, last_active_date = ?, profession = ?, onboarding_done = 1 WHERE id = ?')
