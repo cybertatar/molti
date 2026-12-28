@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useLanguage } from './i18n';
 import { haptic } from './tg';
 
-const HANG_DELAY = 44;
-const TOUCH_DEADZONE = 36;
+const HANG_DELAY = 72;
+const TOUCH_DEADZONE = 64;
 const MAX_PULL = 120;
 const MOLTI_SIZE = 82;
 const CANVAS_W = 64;
@@ -278,7 +278,7 @@ export function OverscrollCat() {
       if (dy > TOUCH_DEADZONE) {
         isDragging = true;
         // Мягкое сопротивление при оттягивании, как у реального оверскролла
-        touchOver = Math.min(185, (dy - TOUCH_DEADZONE) * 0.55);
+        touchOver = Math.min(185, (dy - TOUCH_DEADZONE) * 0.42);
         scheduleTick();
       } else if (isDragging) {
         touchOver = 0;
