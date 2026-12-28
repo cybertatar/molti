@@ -1,4 +1,4 @@
-import { lessonProfession, type ProfessionId } from '../../content/meta';
+import { lessonProfession, trackProfession, type ProfessionId } from '../../content/meta';
 import type { Profile } from '../../src/api-types';
 
 type AwardLang = 'ru' | 'en';
@@ -57,25 +57,43 @@ const PROFESSION_AWARDS: Record<ProfessionId, Record<string, ProfessionAwardOver
   },
 };
 
+export function awardStampId(profession: ProfessionId, awardId: string): string {
+  return `award:${profession}:${awardId}`;
+}
+
+export function isAwardClaimed(
+  stamps: Record<string, { stampedAt: number; tilt: number }> | undefined,
+  profession: ProfessionId,
+  awardId: string,
+): { stampedAt: number; tilt: number } | undefined {
+  if (!stamps) return undefined;
+  const scoped = stamps[awardStampId(profession, awardId)];
+  if (scoped) return scoped;
+  // Legacy compatibility: patches claimed before per-profession scoping were stored as `award:${id}` for UX.
+  return profession === 'ux' ? stamps[`award:${awardId}`] : undefined;
+}
+
 export function evaluateAwards(profile: Profile, lang: AwardLang): Award[] {
   const isEn = lang === 'en';
   const profession: ProfessionId = profile.profession ?? 'ux';
   const overrides = PROFESSION_AWARDS[profession] ?? PROFESSION_AWARDS.ux;
 
-  const bestStreak = Math.max(profile.streak.current, profile.streak.best);
-  const activeDays = profile.streak.activeDays;
   const lessonsCount = profile.lessonsRead.filter((id) => lessonProfession(id) === profession).length;
 
   let totalAttempts = 0;
   let totalCorrect = 0;
   let completedTracks = 0;
   for (const t of profile.tracks) {
+    if (trackProfession(t.id) !== profession) continue;
     totalAttempts += t.attempts;
     totalCorrect += t.correct;
     if (t.total > 0 && t.mastered >= t.total) {
       completedTracks += 1;
     }
   }
+  const hasProfessionActivity = totalAttempts > 0 || lessonsCount > 0;
+  const bestStreak = hasProfessionActivity ? Math.max(profile.streak.current, profile.streak.best) : 0;
+  const activeDays = hasProfessionActivity ? profile.streak.activeDays : 0;
   const accPct = totalAttempts >= 20 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
   const base: Omit<Award, 'unlocked'>[] = [

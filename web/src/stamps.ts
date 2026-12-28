@@ -1,7 +1,7 @@
 import { tracks, type ProfessionId, type TrackId } from '../../content/meta';
 import type { Profile } from '../../src/api-types';
 import { roadmapStagesForProfession } from '../../src/roadmap';
-import { evaluateAwards } from './awards';
+import { awardStampId, evaluateAwards, isAwardClaimed } from './awards';
 import type { EnContentBundle } from './enContent';
 
 export type BookletItemKind = 'stamp' | 'patch';
@@ -146,8 +146,8 @@ export function buildBookletData(
 
   const awards = evaluateAwards(profile, lang);
   const patchItems: BookletItem[] = awards.map((award) => {
-    const stampId = `award:${award.id}`;
-    const claimed = stampsMap[stampId];
+    const stampId = awardStampId(profession, award.id);
+    const claimed = isAwardClaimed(stampsMap, profession, award.id);
     return {
       stampId,
       kind: 'patch',

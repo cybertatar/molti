@@ -12,7 +12,7 @@ import { addDays, localDate, nextOccurrence, zonedToUtc } from '../src/time';
 import { plural } from '../src/bot';
 import { lessonProfession, lessons, questionById, questions, questionsByTrack, sections, sectionsForProfession, trackById, trackProfession, tracks, tracksForProfession, warmupPool, type ChoiceQuestion, type OrderQuestion, type Question, type TrackId } from '../content';
 import { REPORT_COMMENT_MAX, REPORT_REASONS, type Profile } from '../src/api-types';
-import { evaluateAwards } from '../web/src/awards';
+import { awardStampId, evaluateAwards, isAwardClaimed } from '../web/src/awards';
 import { parseReport, reportText, type ReportRow } from '../src/reports';
 import { authorName, nextQuestionId, normalizeSource, parseSuggestion, questionSnippet, suggestionText, type SuggestionRow } from '../src/suggestions';
 import { accuracy, trackHighlights, weakTopics } from '../src/stats';
@@ -763,6 +763,37 @@ describe('награды по профессиям', () => {
     expect(uxAwards.find((a) => a.id === 'lessons-25')?.unlocked).toBe(true);
     expect(qaAwards.find((a) => a.id === 'lessons-25')?.current).toBe(0);
     expect(qaAwards.find((a) => a.id === 'lessons-25')?.unlocked).toBe(false);
+  });
+
+  it('изолирует нашивки и метрики прогресса по каждой профессии', () => {
+    const uxTrack = tracksForProfession('ux')[0].id;
+    const legacyStamps = {
+      'award:streak-3': { stampedAt: 1000, tilt: 1.5 },
+      'award:track-1': { stampedAt: 2000, tilt: -2.0 },
+    };
+    const sharedTracks = [{ id: uxTrack, total: 10, answered: 10, mastered: 10, attempts: 25, correct: 24 }];
+    const streak = { current: 10, best: 14, todayDone: true, week: [], activeDays: 50, freezes: 0, freezePending: false };
+
+    // Старые ключи award:<id> засчитываются только для UX
+    expect(isAwardClaimed(legacyStamps, 'ux', 'streak-3')?.stampedAt).toBe(1000);
+    expect(isAwardClaimed(legacyStamps, 'ux', 'track-1')?.stampedAt).toBe(2000);
+    expect(isAwardClaimed(legacyStamps, 'pm', 'streak-3')).toBeUndefined();
+    expect(isAwardClaimed(legacyStamps, 'qa', 'streak-3')).toBeUndefined();
+
+    // Новая нашивка PM не влияет на UX и QA
+    const pmStamps = { [awardStampId('pm', 'streak-3')]: { stampedAt: 3000, tilt: 1.2 } };
+    expect(isAwardClaimed(pmStamps, 'pm', 'streak-3')?.stampedAt).toBe(3000);
+    expect(isAwardClaimed(pmStamps, 'ux', 'streak-3')).toBeUndefined();
+    expect(isAwardClaimed(pmStamps, 'qa', 'streak-3')).toBeUndefined();
+
+    // Без активности в профессии метрики прогресса и стрика закрыты
+    const uxAwards = evaluateAwards(baseProfile({ profession: 'ux', tracks: sharedTracks, streak }), 'ru');
+    const pmAwards = evaluateAwards(baseProfile({ profession: 'pm', tracks: sharedTracks, streak }), 'ru');
+    const qaAwards = evaluateAwards(baseProfile({ profession: 'qa', tracks: sharedTracks, streak }), 'ru');
+    expect(uxAwards.find((a) => a.id === 'track-1')?.unlocked).toBe(true);
+    expect(uxAwards.find((a) => a.id === 'streak-3')?.unlocked).toBe(true);
+    expect(pmAwards.every((a) => !a.unlocked)).toBe(true);
+    expect(qaAwards.every((a) => !a.unlocked)).toBe(true);
   });
 });
 
