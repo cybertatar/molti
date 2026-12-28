@@ -382,6 +382,8 @@
   position: relative;
   width: 82px;
   height: 82px;
+  padding: 2px;
+  margin-bottom: 6px;
   display: grid;
   place-items: center;
   transform: rotate(var(--bk-tilt, 0deg));
@@ -390,6 +392,7 @@
 .bk-slot--peek .bk-patch-visual {
   width: 60px;
   height: 60px;
+  margin-bottom: 2px;
 }
 
 .bk-patch-img {
