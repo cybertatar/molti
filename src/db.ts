@@ -2,6 +2,8 @@ import type { AnswerState } from './review';
 import type { HardestRow } from './hardest';
 import type { QuestionStats, ReportRow } from './reports';
 import type { SuggestionRow, SuggestionStatus } from './suggestions';
+import type { EnergyInfo, PremiumInfo, PromoRedeemError } from './api-types';
+import { computeEnergy, computeExtendedPremiumUntil, isPremiumActive, normalizePromoCode } from './energy';
 
 export interface UserRow {
   id: number;
@@ -37,6 +39,14 @@ export interface UserRow {
   profession: string;
   /** 1 — пользователь прошёл выбор направления при первом входе */
   onboarding_done: number;
+  /** Заряды энергии (0..5) */
+  energy?: number;
+  /** Когда в последний раз обновлялась энергия (unix ms) */
+  energy_updated_at?: number | null;
+  /** Тариф премиума: 'none' | 'promo' | 'founder' */
+  premium_tier?: string;
+  /** До какого момента действует промо-премиум (unix ms), NULL — бессрочно */
+  premium_until?: number | null;
 }
 
 /** Поля, которые можно менять через updateUser. */
@@ -67,6 +77,20 @@ export async function upsertUser(
     )
     .bind(u.id, u.first_name ?? null, u.username ?? null, now, source)
     .first<UserRow>();
+  if (row && (row.premium_tier ?? 'none') === 'none') {
+    const legacy = await db
+      .prepare('SELECT telegram_id FROM legacy_founders WHERE telegram_id = ?')
+      .bind(u.id)
+      .first<{ telegram_id: number }>();
+    if (legacy) {
+      await db
+        .prepare("UPDATE users SET premium_tier = 'founder', premium_until = NULL WHERE id = ?")
+        .bind(u.id)
+        .run();
+      row.premium_tier = 'founder';
+      row.premium_until = null;
+    }
+  }
   return row!;
 }
 
@@ -247,6 +271,37 @@ export async function supportPinCounts(db: D1Database): Promise<{ pinned: number
 export async function lessonsRead(db: D1Database, userId: number): Promise<string[]> {
   const { results } = await db.prepare('SELECT lesson_id FROM lesson_reads WHERE user_id = ?').bind(userId).all<{ lesson_id: string }>();
   return results.map((r) => r.lesson_id);
+}
+
+export interface StampRecord {
+  stampedAt: number;
+  tilt: number;
+}
+
+export async function userStamps(db: D1Database, userId: number): Promise<Record<string, StampRecord>> {
+  const { results } = await db
+    .prepare('SELECT stamp_id, stamped_at, tilt FROM user_stamps WHERE user_id = ?')
+    .bind(userId)
+    .all<{ stamp_id: string; stamped_at: number; tilt: number }>();
+  const out: Record<string, StampRecord> = {};
+  for (const r of results) {
+    out[r.stamp_id] = { stampedAt: r.stamped_at, tilt: r.tilt };
+  }
+  return out;
+}
+
+/** Идемпотентно сохраняет поставленный штамп/патч: повторные запросы не перезаписывают дату и угол */
+export async function claimStamp(db: D1Database, userId: number, stampId: string, tilt: number, now: number): Promise<StampRecord> {
+  const safeTilt = Math.max(-4, Math.min(4, Number.isFinite(tilt) ? tilt : 0));
+  await db
+    .prepare('INSERT OR IGNORE INTO user_stamps (user_id, stamp_id, stamped_at, tilt) VALUES (?, ?, ?, ?)')
+    .bind(userId, stampId, now, safeTilt)
+    .run();
+  const row = await db
+    .prepare('SELECT stamped_at, tilt FROM user_stamps WHERE user_id = ? AND stamp_id = ?')
+    .bind(userId, stampId)
+    .first<{ stamped_at: number; tilt: number }>();
+  return { stampedAt: row?.stamped_at ?? now, tilt: row?.tilt ?? safeTilt };
 }
 
 /** Запоминает только первое прочтение: повторные не перезаписывают дату */
@@ -516,6 +571,7 @@ export async function mergeIosProgress(
     streakBest?: number;
     lastActiveDate?: string | null;
     profession?: 'ux' | 'qa';
+    stamps?: Record<string, StampRecord>;
   },
   now: number,
 ): Promise<UserRow> {
@@ -555,6 +611,17 @@ export async function mergeIosProgress(
       db
         .prepare('INSERT OR IGNORE INTO lesson_reads (user_id, lesson_id, read_at) VALUES (?, ?, ?)')
         .bind(user.id, lessonId, now),
+    );
+  }
+
+  for (const [stampId, stamp] of Object.entries(payload.stamps ?? {})) {
+    if (!stampId || !/^[a-z0-9:_-]{1,64}$/i.test(stampId)) continue;
+    const stampedAt = Number.isFinite(stamp?.stampedAt) ? stamp.stampedAt : now;
+    const safeTilt = Math.max(-4, Math.min(4, Number.isFinite(stamp?.tilt) ? stamp.tilt : 0));
+    stmts.push(
+      db
+        .prepare('INSERT OR IGNORE INTO user_stamps (user_id, stamp_id, stamped_at, tilt) VALUES (?, ?, ?, ?)')
+        .bind(user.id, stampId, stampedAt, safeTilt),
     );
   }
 
@@ -677,6 +744,175 @@ export async function deleteUserAccount(db: D1Database, userId: number): Promise
     db.prepare('DELETE FROM reports WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM suggestions WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM donations WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM promo_redemptions WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);
+}
+
+export interface PromoCodeRow {
+  code: string;
+  duration_days: number | null;
+  max_uses: number;
+  uses_count: number;
+  expires_at: number | null;
+  note: string | null;
+  created_at: number;
+}
+
+export async function createPromoCode(
+  db: D1Database,
+  input: { code: string; durationDays: number | null; maxUses: number; expiresAt?: number | null; note?: string | null },
+  now: number,
+): Promise<PromoCodeRow> {
+  const code = normalizePromoCode(input.code);
+  if (!code) throw new Error('invalid_code');
+  const row = await db
+    .prepare(
+      `INSERT INTO promo_codes (code, duration_days, max_uses, uses_count, expires_at, note, created_at)
+       VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6)
+       RETURNING *`,
+    )
+    .bind(code, input.durationDays, input.maxUses, input.expiresAt ?? null, input.note ?? null, now)
+    .first<PromoCodeRow>();
+  return row!;
+}
+
+export async function listPromoCodes(db: D1Database, limit = 20): Promise<PromoCodeRow[]> {
+  const { results } = await db
+    .prepare('SELECT * FROM promo_codes ORDER BY created_at DESC LIMIT ?')
+    .bind(limit)
+    .all<PromoCodeRow>();
+  return results;
+}
+
+export type RedeemPromoResult =
+  | { ok: true; code: string; durationDays: number | null; premium: PremiumInfo; energy: EnergyInfo }
+  | { ok: false; error: PromoRedeemError };
+
+export async function redeemPromoCode(
+  db: D1Database,
+  user: UserRow,
+  rawCode: string,
+  now: number,
+): Promise<RedeemPromoResult> {
+  const code = normalizePromoCode(rawCode);
+  if (!code) return { ok: false, error: 'invalid_code' };
+
+  const promo = await db.prepare('SELECT * FROM promo_codes WHERE code = ?').bind(code).first<PromoCodeRow>();
+  if (!promo) return { ok: false, error: 'not_found' };
+  if (promo.expires_at !== null && promo.expires_at <= now) return { ok: false, error: 'expired' };
+  if (promo.uses_count >= promo.max_uses) return { ok: false, error: 'exhausted' };
+
+  const already = await db
+    .prepare('SELECT code FROM promo_redemptions WHERE code = ? AND user_id = ?')
+    .bind(code, user.id)
+    .first<{ code: string }>();
+  if (already) return { ok: false, error: 'already_used' };
+
+  const nextUntil = computeExtendedPremiumUntil(user.premium_tier, user.premium_until, promo.duration_days, now);
+  if (nextUntil === 'already_lifetime') return { ok: false, error: 'already_lifetime' };
+
+  const claim = await db
+    .prepare('UPDATE promo_codes SET uses_count = uses_count + 1 WHERE code = ? AND uses_count < max_uses')
+    .bind(code)
+    .run();
+  if (!claim.meta.changes) return { ok: false, error: 'exhausted' };
+
+  try {
+    await db
+      .prepare('INSERT INTO promo_redemptions (code, user_id, redeemed_at) VALUES (?, ?, ?)')
+      .bind(code, user.id, now)
+      .run();
+  } catch {
+    await db.prepare('UPDATE promo_codes SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').bind(code).run();
+    return { ok: false, error: 'already_used' };
+  }
+
+  await db
+    .prepare("UPDATE users SET premium_tier = 'promo', premium_until = ? WHERE id = ?")
+    .bind(nextUntil, user.id)
+    .run();
+
+  const updated: UserRow = {
+    ...user,
+    premium_tier: 'promo',
+    premium_until: nextUntil,
+  };
+  return {
+    ok: true,
+    code,
+    durationDays: promo.duration_days,
+    premium: isPremiumActive(updated, now),
+    energy: computeEnergy(updated, now).state,
+  };
+}
+
+export async function findUserByUsername(db: D1Database, rawUsername: string): Promise<UserRow | null> {
+  const clean = rawUsername.trim().replace(/^@+/, '').toLowerCase();
+  if (!/^[a-z0-9_]{3,32}$/.test(clean)) return null;
+  return db.prepare('SELECT * FROM users WHERE LOWER(username) = ? LIMIT 1').bind(clean).first<UserRow>();
+}
+
+export interface GrantProPlanInput {
+  userId: number;
+  planId: 'month' | 'halfyear';
+  days: number;
+  paymentId: string;
+  provider: 'stars' | 'yookassa';
+  amount: number;
+  currency: 'XTR' | 'RUB';
+}
+
+export interface GrantProPlanResult {
+  premium: PremiumInfo;
+  energy: EnergyInfo;
+  until: number | null;
+}
+
+/** Идемпотентно записывает платёж и продлевает Molti Pro (не понижая статус Первопроходца). */
+export async function grantProPlan(
+  db: D1Database,
+  input: GrantProPlanInput,
+  now: number,
+): Promise<GrantProPlanResult | null> {
+  const ins = await db
+    .prepare(
+      `INSERT OR IGNORE INTO pro_payments (id, user_id, provider, plan_id, amount, currency, status, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'paid', ?7)`,
+    )
+    .bind(input.paymentId, input.userId, input.provider, input.planId, input.amount, input.currency, now)
+    .run();
+  if (!ins.meta.changes) return null;
+
+  const user = await getUser(db, input.userId);
+  if (!user) return null;
+
+  if (user.premium_tier === 'founder') {
+    return {
+      premium: isPremiumActive(user, now),
+      energy: computeEnergy(user, now).state,
+      until: null,
+    };
+  }
+
+  const nextUntil = computeExtendedPremiumUntil(user.premium_tier, user.premium_until, input.days, now);
+  if (nextUntil === 'already_lifetime') {
+    return {
+      premium: isPremiumActive(user, now),
+      energy: computeEnergy(user, now).state,
+      until: null,
+    };
+  }
+
+  await db
+    .prepare("UPDATE users SET premium_tier = 'pro', premium_until = ? WHERE id = ?")
+    .bind(nextUntil, input.userId)
+    .run();
+
+  const updated: UserRow = { ...user, premium_tier: 'pro', premium_until: nextUntil };
+  return {
+    premium: isPremiumActive(updated, now),
+    energy: computeEnergy(updated, now).state,
+    until: nextUntil,
+  };
 }

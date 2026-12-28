@@ -1,9 +1,10 @@
 import { Api, Bot, GrammyError, InlineKeyboard, type Context } from 'grammy';
 import { isTextOnly, questionById, questions, questionsByTrack, sections, trackById, tracks, type ChoiceQuestion, type Question, type TrackId } from '../content';
-import { DONATE_AMOUNTS, DONATE_LINKS } from './api-types';
+import { DONATE_AMOUNTS, DONATE_LINKS, PRO_PLANS, type ProPlan, type ProPlanId } from './api-types';
 import {
   addDonation,
   createIosLinkCode,
+  createPromoCode,
   deleteShareImagesBefore,
   findMessageableUser,
   getAnswer,
@@ -12,7 +13,9 @@ import {
   getReport,
   getSuggestion,
   getUser,
+  grantProPlan,
   hardestQuestions,
+  listPromoCodes,
   moveSuggestion,
   parseSource,
   questionStats,
@@ -27,6 +30,7 @@ import {
   usersWithoutSupportPin,
   type UserRow,
 } from './db';
+import { parsePromoCommandArgs } from './energy';
 import type { Env } from './env';
 import { HARDEST_LIMIT, HARDEST_THRESHOLDS, hardestText, parseHardestArgs } from './hardest';
 import { reportText, type ReportRow } from './reports';
@@ -262,6 +266,7 @@ function suggestionNews(status: SuggestionStatus, trackTitle: string, author: st
 
 /** В payload счёта — кто и сколько: по нему pre_checkout_query отличает наши счета от чужих */
 const DONATE_PAYLOAD = /^donate:\d+:\d+$/;
+const PRO_PAYLOAD = /^pro:(\d+):(month|halfyear):(\d+)$/;
 
 const stars = (n: number) => `${n} ${plural(n, 'звезда', 'звезды', 'звёзд')}`;
 
@@ -272,6 +277,20 @@ const invoicePrices = (amount: number) => [{ label: 'Поддержка прое
 /** Счёт на поддержку проекта в звёздах Telegram (XTR) для Mini App: provider_token для звёзд пустой */
 export function donationInvoice(api: Api, userId: number, amount: number): Promise<string> {
   return api.createInvoiceLink(INVOICE_TITLE, INVOICE_DESCRIPTION, `donate:${userId}:${amount}`, '', 'XTR', invoicePrices(amount));
+}
+
+/** Счёт на Molti Pro в звёздах Telegram (XTR): без автопродления */
+export function proInvoice(api: Api, userId: number, plan: ProPlan): Promise<string> {
+  const periodLabel = plan.id === 'halfyear' ? '6 месяцев' : '1 месяц';
+  const desc = `Безлимитная энергия и поддержка проекта на ${periodLabel}. Разовая оплата, без автопродления.`;
+  return api.createInvoiceLink(
+    `Molti Pro · ${periodLabel}`,
+    desc,
+    `pro:${userId}:${plan.id}:${plan.stars}`,
+    '',
+    'XTR',
+    [{ label: `Molti Pro (${periodLabel})`, amount: plan.stars }],
+  );
 }
 
 /** /donate: суммы в звёздах, ниже — другие способы ссылками и вход в приложение */
@@ -521,6 +540,58 @@ export function getBot(env: Env): Bot {
     await ctx.reply(text, { parse_mode: 'HTML', reply_markup: kb });
   });
 
+  bot.hears(/^\/promo(?:@\w+)?(?:\s+(.+))?\s*$/i, async (ctx) => {
+    if (ctx.from?.username?.toLowerCase() !== OWNER_USERNAME) return;
+    const parsed = parsePromoCommandArgs(ctx.match[1]);
+    if (!parsed) {
+      await ctx.reply(
+        [
+          '<b>Создать промокод Molti Pro</b>',
+          '',
+          '<code>/promo 30</code> — 30 дней, 1 активация',
+          '<code>/promo 14 50</code> — 14 дней, 50 активаций',
+          '<code>/promo lifetime 1</code> — навсегда, 1 активация',
+          '<code>/promo MOLTI2026 30 100</code> — свой код для поста',
+        ].join('\n'),
+        { parse_mode: 'HTML' },
+      );
+      return;
+    }
+    try {
+      await createPromoCode(db, parsed, Date.now());
+    } catch {
+      await ctx.reply(`Код <code>${escape(parsed.code)}</code> уже существует или некорректен.`, { parse_mode: 'HTML' });
+      return;
+    }
+    const dur = parsed.durationDays === null ? 'навсегда' : `${parsed.durationDays} дн.`;
+    const link = `https://t.me/${ctx.me.username}?startapp=promo_${parsed.code}`;
+    await ctx.reply(
+      [
+        `<b>Промокод создан</b>`,
+        `Код: <code>${escape(parsed.code)}</code>`,
+        `Срок: <b>${dur}</b>`,
+        `Активаций: <b>${parsed.maxUses}</b>`,
+        '',
+        `Ссылка для поста:\n<code>${escape(link)}</code>`,
+      ].join('\n'),
+      { parse_mode: 'HTML' },
+    );
+  });
+
+  bot.hears(/^\/promos(?:@\w+)?\s*$/i, async (ctx) => {
+    if (ctx.from?.username?.toLowerCase() !== OWNER_USERNAME) return;
+    const rows = await listPromoCodes(db, 20);
+    if (rows.length === 0) {
+      await ctx.reply('Промокодов пока нет. Создай первый: /promo 30');
+      return;
+    }
+    const lines = rows.map((r) => {
+      const dur = r.duration_days === null ? 'навсегда' : `${r.duration_days} дн.`;
+      return `• <code>${escape(r.code)}</code> · ${r.uses_count}/${r.max_uses} · ${dur}`;
+    });
+    await ctx.reply(`<b>Промокоды Molti Pro</b>\n\n${lines.join('\n')}`, { parse_mode: 'HTML' });
+  });
+
   bot.callbackQuery(/^h:(\d+):([\w-]*)$/, async (ctx) => {
     if (ctx.from.username?.toLowerCase() !== OWNER_USERNAME) return ctx.answerCallbackQuery();
     const minAttempts = Math.min(1000, Math.max(1, Number(ctx.match[1])));
@@ -667,14 +738,54 @@ export function getBot(env: Env): Bot {
   // Перед оплатой Telegram спрашивает, принимаем ли счёт: на ответ есть 10 секунд
   bot.on('pre_checkout_query', async (ctx) => {
     const q = ctx.preCheckoutQuery;
-    // Ссылкой на счёт могли поделиться: платит тот, кто платит, и записываем поддержку на него
-    const ok = DONATE_PAYLOAD.test(q.invoice_payload) && q.currency === 'XTR' && (DONATE_AMOUNTS as readonly number[]).includes(q.total_amount);
-    await ctx.answerPreCheckoutQuery(ok, ok ? undefined : { error_message: 'Этот счёт устарел. Открой «Поддержать проект» в тренажёре ещё раз.' });
+    const isDonate =
+      DONATE_PAYLOAD.test(q.invoice_payload) &&
+      q.currency === 'XTR' &&
+      (DONATE_AMOUNTS as readonly number[]).includes(q.total_amount);
+    const proMatch = PRO_PAYLOAD.exec(q.invoice_payload);
+    const matchedPlan = proMatch ? PRO_PLANS.find((p) => p.id === (proMatch[2] as ProPlanId)) : undefined;
+    const isPro = Boolean(matchedPlan && q.currency === 'XTR' && q.total_amount === matchedPlan.stars);
+    const ok = isDonate || isPro;
+    await ctx.answerPreCheckoutQuery(
+      ok,
+      ok ? undefined : { error_message: 'Этот счёт устарел. Открой тренажёр и попробуй ещё раз.' },
+    );
   });
 
   bot.on('message:successful_payment', async (ctx) => {
     const user = await loadUser(ctx);
     const p = ctx.message.successful_payment;
+    const proMatch = PRO_PAYLOAD.exec(p.invoice_payload);
+    if (proMatch) {
+      const plan = PRO_PLANS.find((item) => item.id === (proMatch[2] as ProPlanId));
+      if (!plan) return;
+      const granted = await grantProPlan(
+        db,
+        {
+          userId: user.id,
+          planId: plan.id,
+          days: plan.days,
+          paymentId: p.telegram_payment_charge_id,
+          provider: 'stars',
+          amount: p.total_amount,
+          currency: 'XTR',
+        },
+        Date.now(),
+      );
+      if (!granted) return;
+      const periodLabel = plan.id === 'halfyear' ? '6 месяцев' : '1 месяц';
+      await ctx.reply(`Molti Pro активирован на ${periodLabel}! Безлимитная энергия уже работает ✨`);
+      const owner = await findMessageableUser(db, OWNER_USERNAME);
+      if (owner) {
+        const who = escape(user.first_name ?? 'Без имени') + (user.username ? ` (@${escape(user.username)})` : '');
+        await ctx.api
+          .sendMessage(owner.id, `⚡ ${who} оформил Molti Pro (${periodLabel}): ${stars(p.total_amount)}`, {
+            parse_mode: 'HTML',
+          })
+          .catch(() => {});
+      }
+      return;
+    }
     if (!(await addDonation(db, user.id, p.total_amount, p.telegram_payment_charge_id, Date.now()))) return;
     await ctx.reply(`Спасибо за ${stars(p.total_amount)} ⭐ Это правда помогает делать тренажёр дальше. Мольти радуется ✨`);
     await notifyOwnerAboutDonation(db, ctx.api, user, p.total_amount);

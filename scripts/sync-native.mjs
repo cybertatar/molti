@@ -118,6 +118,19 @@ function copyMoltiFrames(destDir, manifestJson) {
   return animatedPngs.length;
 }
 
+function copyWebpDir(srcDir, destDir) {
+  if (!existsSync(srcDir)) return 0;
+  rmSync(destDir, { recursive: true, force: true });
+  mkdirSync(destDir, { recursive: true });
+  let count = 0;
+  for (const file of readdirSync(srcDir)) {
+    if (!file.endsWith('.webp')) continue;
+    copyFileSync(join(srcDir, file), join(destDir, file));
+    count += 1;
+  }
+  return count;
+}
+
 try {
   execFileSync(
     esbuildBin,
@@ -234,6 +247,9 @@ try {
   const ruIllJson = JSON.stringify(mod.illustrations);
   const manifestJson = JSON.stringify(buildMoltiManifest(mod));
 
+  const stampsSrc = join(repoRoot, 'web', 'public', 'stamps');
+  const patchesSrc = join(repoRoot, 'web', 'public', 'patches');
+
   // Sync to iOS
   const iosRes = join(iosRoot, 'UXTrainer', 'Resources');
   if (existsSync(iosRes)) {
@@ -242,7 +258,9 @@ try {
     writeFileSync(join(iosRes, 'illustrations.json'), ruIllJson);
     writeFileSync(join(iosRes, 'illustrations.en.json'), enIllRaw);
     const iosFrames = copyMoltiFrames(join(iosRes, 'molti'), manifestJson);
-    console.log(`iOS synced -> ${iosRes} (${iosFrames} Molti frames)`);
+    const iosStamps = copyWebpDir(stampsSrc, join(iosRes, 'stamps'));
+    const iosPatches = copyWebpDir(patchesSrc, join(iosRes, 'patches'));
+    console.log(`iOS synced -> ${iosRes} (${iosFrames} Molti frames, ${iosStamps} stamps, ${iosPatches} patches)`);
   } else {
     console.warn(`Skipped iOS (not found): ${iosRes}`);
   }
@@ -255,7 +273,9 @@ try {
     writeFileSync(join(androidAssets, 'illustrations.ru.json'), ruIllJson);
     writeFileSync(join(androidAssets, 'illustrations.en.json'), enIllRaw);
     const androidFrames = copyMoltiFrames(join(androidAssets, 'molti'), manifestJson);
-    console.log(`Android synced -> ${androidAssets} (${androidFrames} Molti frames)`);
+    const androidStamps = copyWebpDir(stampsSrc, join(androidAssets, 'stamps'));
+    const androidPatches = copyWebpDir(patchesSrc, join(androidAssets, 'patches'));
+    console.log(`Android synced -> ${androidAssets} (${androidFrames} Molti frames, ${androidStamps} stamps, ${androidPatches} patches)`);
   } else {
     console.warn(`Skipped Android (not found): ${androidAssets}`);
   }

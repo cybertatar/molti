@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from './i18n';
 import { inTelegram, tg } from './tg';
 
 interface MainButtonProps {
@@ -15,17 +16,18 @@ interface MainButtonProps {
  * так мы сами задаём отступы от краёв и от скруглённых углов экрана.
  */
 export function MainButton({ text, onClick, disabled = false, loading = false, secondary }: MainButtonProps) {
+  const { tr } = useLanguage();
   return (
     <div className="main-button-dock">
       <div className="main-button-dock__row">
+        <button className="button button--primary" disabled={disabled || loading} onClick={onClick}>
+          {loading ? <span className="button__spinner" aria-label={tr('Загрузка', 'Loading')} /> : text}
+        </button>
         {secondary && (
           <button className="button button--secondary" onClick={secondary.onClick}>
             {secondary.text}
           </button>
         )}
-        <button className="button button--primary" disabled={disabled || loading} onClick={onClick}>
-          {loading ? <span className="button__spinner" aria-label="Загрузка" /> : text}
-        </button>
       </div>
     </div>
   );
@@ -33,6 +35,7 @@ export function MainButton({ text, onClick, disabled = false, loading = false, s
 
 /** Нативная кнопка «Назад» в шапке Telegram. В браузере — текстовая ссылка. */
 export function BackButton({ onClick }: { onClick: () => void }) {
+  const { tr } = useLanguage();
   const handler = useRef(onClick);
   handler.current = onClick;
 
@@ -51,7 +54,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
   if (inTelegram) return null;
   return (
     <button className="dev-back" onClick={onClick}>
-      ‹ Назад
+      ‹ {tr('Назад', 'Back')}
     </button>
   );
 }

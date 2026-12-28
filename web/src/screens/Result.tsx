@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { lessonById, nextLesson } from '../../../content/lessons';
 import { trackById, tracks, type TrackId } from '../../../content/meta';
 import type { CompleteResponse, Profile, SessionRequest } from '../../../src/api-types';
 import { scoreDiagnostic } from '../../../src/diagnostic';
 import { api } from '../api';
 import { BackButton, MainButton } from '../buttons';
+import { PatchRitualModal, StampRitualModal } from '../components/StampBookletModals';
 import { Molti, type MoltiMood } from '../molti';
 import { useEnContent } from '../enContent';
-import { days } from '../format';
+import { days, questionsWord } from '../format';
 import { useLanguage } from '../i18n';
 import { Confetti } from '../quiz/Confetti';
 import { RadarChart } from '../RadarChart';
+import { buildBookletData, type BookletItem } from '../stamps';
 import { StudyLinks } from '../StudyLinks';
 import { notificationsOff, saveSettings } from '../notify';
+import { BoltIcon } from '../components/EnergySheet';
 import { ShareButton } from '../share';
 import { SuggestCard } from '../SuggestCard';
 import { haptic } from '../tg';
@@ -27,6 +30,10 @@ interface Props {
   /** Сервер решил, что пора предложить поддержать проект: покажем на главной */
   onOfferSupport: (kind: NonNullable<CompleteResponse['offerSupport']>) => void;
   onSettings: () => void;
+  onOpenPro?: () => void;
+  onClaimStamp?: (stampId: string, tilt: number) => void;
+  onOpenBooklet?: () => void;
+  skipRemoteRefresh?: boolean;
   canRepeat: boolean;
   starting: boolean;
   onHome: () => void;
@@ -82,10 +89,12 @@ function useCountUp(to: number, from: number, enabled: boolean) {
   return value;
 }
 
-export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, canRepeat, starting, onHome, onAgain, onOpenStage, onOpenTracks, onLesson, onSuggest, warmup, lessonActions }: Props) {
+export function Result({ result, session, profile, onProfile, onOfferSupport, onSettings, onOpenPro, onClaimStamp, onOpenBooklet, skipRemoteRefresh, canRepeat, starting, onHome, onAgain, onOpenStage, onOpenTracks, onLesson, onSuggest, warmup, lessonActions }: Props) {
   const { lang, tr } = useLanguage();
   const en = useEnContent(lang);
   const [streak, setStreak] = useState<CompleteResponse | null>(null);
+  const [ritualItem, setRitualItem] = useState<BookletItem | null>(null);
+  const [claimedHere, setClaimedHere] = useState<BookletItem[]>([]);
   const ratio = result.correct / result.total;
   const { mood, text } = headline(ratio, tr);
   const shownStreak = useCountUp(streak?.current ?? 0, Math.max(0, (streak?.current ?? 1) - 1), !!streak?.extended);
@@ -108,15 +117,51 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
   const suggestTrack = session.mode === 'track' ? session.track : lessonTrack;
 
   useEffect(() => {
+    if (skipRemoteRefresh) return;
     api
       .complete()
       .then((s) => {
         setStreak(s);
         if (s.extended) haptic.success();
         if (s.offerSupport) onOfferSupport(s.offerSupport);
+        return api.me().then(onProfile).catch(() => {});
       })
       .catch(() => {});
-  }, []);
+  }, [skipRemoteRefresh]);
+
+  const booklet = useMemo(
+    () => (profile ? buildBookletData(profile, lang, en) : null),
+    [profile, lang, en],
+  );
+
+  const readyItems = useMemo(() => {
+    if (!booklet) return [] as BookletItem[];
+    const all = [...booklet.allTopics, ...booklet.allAwards].filter((i) => i.status === 'ready');
+    const sessionTrackId = session.mode === 'track' ? session.track : null;
+    return all.sort((a, b) => {
+      const aMatch = sessionTrackId && a.stampId === sessionTrackId ? 0 : a.kind === 'stamp' ? 1 : 2;
+      const bMatch = sessionTrackId && b.stampId === sessionTrackId ? 0 : b.kind === 'stamp' ? 1 : 2;
+      return aMatch - bMatch;
+    });
+  }, [booklet, session]);
+
+  const trackProgressItem = useMemo(() => {
+    if (!booklet || session.mode !== 'track') return null;
+    const item = booklet.allTopics.find((t) => t.stampId === session.track);
+    if (!item || item.status !== 'locked' || item.target <= 0) return null;
+    return item;
+  }, [booklet, session]);
+
+  const handleClaim = (stampId: string, tilt: number) => {
+    const claimedItem = ritualItem;
+    onClaimStamp?.(stampId, tilt);
+    if (claimedItem) {
+      setClaimedHere((prev) => [
+        ...prev.filter((i) => i.stampId !== stampId),
+        { ...claimedItem, status: 'claimed', tilt, stampedAt: Date.now() },
+      ]);
+    }
+  };
 
   return (
     <main className="screen result">
@@ -134,13 +179,14 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         ) : (
           <h1 className="result__title">{text}</h1>
         )}
-        <ol className="result__dots" aria-label={`${result.correct} из ${result.total} правильно`}>
+        <ol className="result__dots" aria-label={tr(`${result.correct} из ${result.total} правильно`, `${result.correct} of ${result.total} correct`)}>
           {result.answers.map((ok, i) => (
             <li key={i} className={ok ? 'is-correct' : 'is-wrong'} style={{ animationDelay: `${i * 45}ms` }} />
           ))}
         </ol>
         <p className="result__score">
-          {result.correct} из {result.total} правильно{diagnostic ? ` · ${diagnostic.pct}%` : ''}
+          {tr(`${result.correct} из ${result.total} правильно`, `${result.correct} of ${result.total} correct`)}
+          {diagnostic ? ` · ${diagnostic.pct}%` : ''}
         </p>
         {diagnostic ? (
           <ShareButton
@@ -222,6 +268,128 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         </>
       )}
 
+      {/* Reward / Progress-to-Stamp slot directly below hero */}
+      {readyItems.length > 0 && (() => {
+        const lead = readyItems[0];
+        const isPatch = lead.kind === 'patch';
+        const extra = readyItems.length - 1;
+        return (
+          <button
+            type="button"
+            className={`card result-reward${isPatch ? ' result-reward--patch' : ' result-reward--stamp'}`}
+            style={{ '--reward-color': lead.colorVar } as CSSProperties}
+            onClick={() => {
+              haptic.tap();
+              setRitualItem(lead);
+            }}
+          >
+            <span className={`result-reward__preview${isPatch ? ' is-patch' : ''}`} aria-hidden>
+              {isPatch ? (
+                <img className="result-reward__patch-img" src={lead.assetUrl} alt="" />
+              ) : (
+                <span
+                  className="result-reward__stamp-ink"
+                  style={{ '--stamp-url': `url("${lead.assetUrl}")` } as CSSProperties}
+                />
+              )}
+            </span>
+            <span className="result-reward__body">
+              <span className="result-reward__eyebrow-row">
+                <span className="result-reward__eyebrow">
+                  {isPatch ? tr('Новая нашивка', 'New patch') : tr('Новый штамп', 'New stamp')}
+                </span>
+                {extra > 0 && <span className="result-reward__more">+{extra}</span>}
+              </span>
+              <span className="result-reward__title">{lead.title}</span>
+              <span className="hint result-reward__hint">
+                {isPatch
+                  ? tr('Нажми, чтобы пришить в книжечку', 'Tap to stitch into booklet')
+                  : tr('Нажми, чтобы поставить в книжечку', 'Tap to stamp into booklet')}
+              </span>
+            </span>
+            <span className="result-reward__cta">
+              {isPatch ? tr('Пришить', 'Stitch') : tr('Поставить', 'Stamp')}
+            </span>
+          </button>
+        );
+      })()}
+
+      {readyItems.length === 0 && claimedHere.length > 0 && booklet && (() => {
+        const last = claimedHere[claimedHere.length - 1];
+        const isPatch = last.kind === 'patch';
+        return (
+          <button
+            type="button"
+            className="card result-reward result-reward--done"
+            style={{ '--reward-color': last.colorVar } as CSSProperties}
+            onClick={() => {
+              haptic.tap();
+              onOpenBooklet?.();
+            }}
+          >
+            <span className={`result-reward__preview is-done${isPatch ? ' is-patch' : ''}`} aria-hidden>
+              {isPatch ? (
+                <img className="result-reward__patch-img" src={last.assetUrl} alt="" />
+              ) : (
+                <span
+                  className="result-reward__stamp-ink"
+                  style={{
+                    '--stamp-url': `url("${last.assetUrl}")`,
+                    transform: `rotate(${last.tilt}deg)`,
+                  } as CSSProperties}
+                />
+              )}
+            </span>
+            <span className="result-reward__body">
+              <span className="result-reward__eyebrow result-reward__eyebrow--done">
+                {isPatch ? tr('Нашивка в книжечке ✓', 'Patch stitched ✓') : tr('Штамп в книжечке ✓', 'Stamp added ✓')}
+              </span>
+              <span className="result-reward__title">{last.title}</span>
+              <span className="hint result-reward__hint">
+                {tr(
+                  `Книжечка · ${booklet.claimedTotal} из ${booklet.totalCount}`,
+                  `Booklet · ${booklet.claimedTotal} of ${booklet.totalCount}`,
+                )}
+              </span>
+            </span>
+            <span className="chevron" aria-hidden>›</span>
+          </button>
+        );
+      })()}
+
+      {readyItems.length === 0 && claimedHere.length === 0 && trackProgressItem && (() => {
+        const remaining = Math.max(1, trackProgressItem.target - trackProgressItem.current);
+        const pct = Math.min(100, Math.round((trackProgressItem.current / trackProgressItem.target) * 100));
+        return (
+          <div
+            className="card result-stamp-progress"
+            style={{ '--reward-color': trackProgressItem.colorVar } as CSSProperties}
+          >
+            <span className="result-stamp-progress__preview" aria-hidden>
+              <span
+                className="result-stamp-progress__ink"
+                style={{ '--stamp-url': `url("${trackProgressItem.assetUrl}")` } as CSSProperties}
+              />
+            </span>
+            <div className="result-stamp-progress__body">
+              <div className="result-stamp-progress__top">
+                <span className="result-stamp-progress__label">{tr('До штампа темы', 'Topic stamp progress')}</span>
+                <span className="result-stamp-progress__count">{trackProgressItem.current}/{trackProgressItem.target}</span>
+              </div>
+              <span className="progress result-stamp-progress__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                <span className="progress__fill" style={{ width: `${pct}%` }} />
+              </span>
+              <span className="hint result-stamp-progress__hint">
+                {tr(
+                  `Ещё ${remaining} ${questionsWord(remaining)} до штампа «${trackProgressItem.title}»`,
+                  `${remaining} more to unlock "${trackProgressItem.title}"`,
+                )}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+
       {streak && (
         <div className={`card result__streak ${streak.extended ? 'is-new' : ''}`}>
           <span className="result__streak-flame" aria-hidden>
@@ -248,6 +416,27 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
       )}
 
       {streak && profile && <ReminderOffer profile={profile} onProfile={onProfile} onSettings={onSettings} />}
+
+      {profile && !profile.premium?.active && profile.energy && profile.energy.current <= 1 && onOpenPro && (
+        <button type="button" className="card result-pro-nudge" onClick={onOpenPro}>
+          <span className="settings-pro-cell__icon" aria-hidden>
+            <BoltIcon size={16} />
+          </span>
+          <span className="result-pro-nudge__body">
+            <b>
+              {profile.energy.current === 0
+                ? tr('Заряды закончились', 'Out of charges')
+                : tr('Остался 1 заряд', '1 charge left')}
+            </b>
+            <span className="hint">
+              {tr('С Molti Pro можно заниматься без пауз', 'Practice without pauses with Molti Pro')}
+            </span>
+          </span>
+          <span className="chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      )}
 
       {warmup && (
         <div className="card result__next">
@@ -339,6 +528,24 @@ export function Result({ result, session, profile, onProfile, onOfferSupport, on
         />
       ) : (
         <MainButton text={tr('На главную', 'Home')} onClick={onHome} />
+      )}
+
+      {ritualItem && ritualItem.kind === 'stamp' && (
+        <StampRitualModal
+          item={ritualItem}
+          tr={tr}
+          onClaim={handleClaim}
+          onClose={() => setRitualItem(null)}
+        />
+      )}
+
+      {ritualItem && ritualItem.kind === 'patch' && (
+        <PatchRitualModal
+          item={ritualItem}
+          tr={tr}
+          onClaim={handleClaim}
+          onClose={() => setRitualItem(null)}
+        />
       )}
     </main>
   );

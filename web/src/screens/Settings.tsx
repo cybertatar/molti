@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Profile, Settings as SettingsT, SettingsPatch } from '../../../src/api-types';
 import { BackButton } from '../buttons';
+import { BoltIcon } from '../components/EnergySheet';
 import { shortDate, timeZoneLabel } from '../format';
 import { useLanguage, type AppLanguage } from '../i18n';
 import { dailyOn, reminderOn, saveSettings } from '../notify';
@@ -14,11 +15,12 @@ interface Props {
   profile: Profile;
   onBack: () => void;
   onChange: (p: Profile) => void;
+  onOpenPro?: () => void;
   onSupport?: () => void;
 }
 
-export function Settings({ profile, onBack, onChange, onSupport }: Props) {
-  const { pref, tr, setLanguage } = useLanguage();
+export function Settings({ profile, onBack, onChange, onOpenPro, onSupport }: Props) {
+  const { lang, pref, tr, setLanguage } = useLanguage();
   const s = profile.settings;
   // Тумблеры показывают, придут ли сообщения на деле: без разрешения писать они выключены, даже если в базе «вкл»
   const [denied, setDenied] = useState(false);
@@ -49,6 +51,38 @@ export function Settings({ profile, onBack, onChange, onSupport }: Props) {
           </select>
         </label>
       </div>
+
+      {onOpenPro && (
+        <div className="group" style={{ marginTop: 14 }}>
+          <button className="cell cell--action settings-pro-cell" onClick={onOpenPro}>
+            <span className="settings-pro-cell__lead">
+              <span className="settings-pro-cell__icon" aria-hidden>
+                <BoltIcon size={16} />
+              </span>
+              <span className="settings-pro-cell__body">
+                <span className="settings-pro-cell__title">Molti Pro</span>
+                <span className="hint settings-pro-cell__sub">
+                  {profile.premium?.active
+                    ? profile.premium.tier === 'founder'
+                      ? tr('Первопроходец · навсегда', 'Founder · lifetime')
+                      : profile.premium.lifetime
+                        ? tr('Активен навсегда', 'Active forever')
+                        : profile.premium.until
+                          ? tr(
+                              `До ${new Date(profile.premium.until).toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+                              `Until ${new Date(profile.premium.until).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+                            )
+                          : tr('Активен', 'Active')
+                    : tr('Тренировки без ожидания и пауз', 'Practice without waiting')}
+                </span>
+              </span>
+            </span>
+            <span className="chevron" aria-hidden>
+              ›
+            </span>
+          </button>
+        </div>
+      )}
 
       <h2 className="section-title">{tr('Вопрос дня', 'Daily Question')}</h2>
       <div className="group">

@@ -5,10 +5,11 @@ import { FREEZE_EARN_EVERY, MAX_FREEZES } from '../../../src/streak';
 import { addDays } from '../../../src/time';
 import { api } from '../api';
 import { BackButton } from '../buttons';
-import { days, plural, WEEKDAYS } from '../format';
+import { days, plural, shortDate, WEEKDAYS } from '../format';
 import { useLanguage } from '../i18n';
-import { notificationsSummary } from '../notify';
-import { ShareButton } from '../share';
+import { notificationsOff, notificationsSummary } from '../notify';
+import { share, ShareIcon } from '../share';
+import { haptic } from '../tg';
 
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -22,6 +23,48 @@ const longDate = (d: string, isEn: boolean) =>
 const answersWord = (n: number, isEn: boolean) => (isEn ? (n === 1 ? 'answer' : 'answers') : plural(n, 'ответ', 'ответа', 'ответов'));
 const percent = (x: number) => `${Math.round(x * 100)}%`;
 
+function CalFlameIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12.6 2.3a.8.8 0 0 0-1.2 0c-1.8 2.2-2.6 4.4-2.8 6-.6-.5-1.1-1.3-1.4-2.2a.8.8 0 0 0-1.4-.2C4.2 8.2 3.5 10.9 3.5 13.5a8.5 8.5 0 0 0 17 0c0-4.7-3.4-7.9-7.9-11.2ZM12 19.5a3.5 3.5 0 0 1-3.5-3.5c0-1.5.9-2.8 2.3-3.9.4-.3 1-.1 1.1.4.2.9.7 1.6 1.3 2 .9.6 1.8 1.4 1.8 2.5A2.5 2.5 0 0 1 12 19.5Z" />
+    </svg>
+  );
+}
+
+function CalStarIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="m12 2.5 2.8 5.9 6.5.9-4.7 4.5 1.1 6.5L12 17.2l-5.7 3.1 1.1-6.5-4.7-4.5 6.5-.9L12 2.5Z" />
+    </svg>
+  );
+}
+
+function CalDaysIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M7.5 2a1 1 0 0 1 1 1v1h7V3a1 1 0 1 1 2 0v1H19a3 3 0 0 1 3 3v1.5H2V7a3 3 0 0 1 3-3h1.5V3a1 1 0 0 1 1-1ZM2 10.5h20V19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8.5Z" />
+    </svg>
+  );
+}
+
+function CalSnowIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" />
+      <path d="m9.5 4.5 2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5M4.5 9.5 7 12l-2.5 2.5M19.5 9.5 17 12l2.5 2.5" />
+    </svg>
+  );
+}
+
+function CalBellIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
+      <path d="M10 21h4" />
+    </svg>
+  );
+}
+
 interface Props {
   profile: Profile;
   onBack: () => void;
@@ -33,6 +76,7 @@ export function Calendar({ profile, onBack, onSettings }: Props) {
   const { lang, tr } = useLanguage();
   const [data, setData] = useState<HistoryResponse | null>(null);
   const [error, setError] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     api
@@ -43,40 +87,93 @@ export function Calendar({ profile, onBack, onSettings }: Props) {
 
   const weekdays = lang === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : WEEKDAYS;
 
+  const handleShareStreak = async () => {
+    if (sharing) return;
+    haptic.tap();
+    setSharing(true);
+    try {
+      await share(
+        { kind: 'streak' },
+        {
+          kind: 'streak',
+          current: profile.streak.current,
+          best: profile.streak.best,
+          week: profile.streak.week.map((d, i) => ({ label: weekdays[i], active: d.active, isToday: d.isToday })),
+        },
+      );
+    } catch {
+      haptic.error();
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const showYearMap = !!data && (profile.streak.activeDays >= 5 || data.days.length >= 5);
+  const pausedUntil = profile.settings.pausedUntil;
+  const notifyOff = notificationsOff(profile.settings) || !!pausedUntil;
+  const notifySub = pausedUntil
+    ? tr(`На паузе до ${shortDate(pausedUntil)}`, `Paused until ${shortDate(pausedUntil)}`)
+    : notifyOff
+      ? tr('Выключены · включить', 'Off · tap to enable')
+      : lang === 'en'
+        ? tr('Включены', 'Enabled')
+        : notificationsSummary(profile.settings);
+
   return (
     <main className="screen calendar">
       <BackButton onClick={onBack} />
-      <h1 className="page-title">{tr('Календарь', 'Calendar')}</h1>
+      <header className="cal-header">
+        <h1 className="page-title" style={{ margin: 0 }}>
+          {tr('Календарь', 'Calendar')}
+        </h1>
+        {profile.streak.current > 0 && (
+          <button
+            type="button"
+            className="cal-share-btn"
+            aria-label={tr('Поделиться стриком', 'Share streak')}
+            disabled={sharing}
+            aria-busy={sharing}
+            onClick={handleShareStreak}
+          >
+            <ShareIcon />
+          </button>
+        )}
+      </header>
+
       <StreakTiles profile={profile} />
-      {profile.streak.current > 0 && (
-        <ShareButton
-          className="share-button--block"
-          label={tr('Поделиться стриком', 'Share streak')}
-          request={{ kind: 'streak' }}
-          card={{ kind: 'streak', current: profile.streak.current, best: profile.streak.best, week: profile.streak.week.map((d, i) => ({ label: weekdays[i], active: d.active, isToday: d.isToday })) }}
-        />
-      )}
+
       {data ? (
         <>
           <MonthCard data={data} />
-          <h2 className="section-title">{tr('За год', 'This year')}</h2>
-          <YearCard data={data} />
+          {showYearMap && (
+            <>
+              <h2 className="section-title">{tr('За год', 'This year')}</h2>
+              <YearCard data={data} />
+            </>
+          )}
         </>
       ) : error ? (
         <p className="hint calendar__error">
           {tr('Не получилось загрузить историю. Проверь интернет и открой календарь ещё раз.', 'Could not load history. Check your connection and try again.')}
         </p>
       ) : (
-        <>
-          <div className="card skeleton" style={{ height: 330 }} />
-          <div className="card skeleton" style={{ height: 150 }} />
-        </>
+        <div className="card skeleton" style={{ height: 330 }} />
       )}
-      {/* Стрик и напоминания о нём — рядом: сюда приходят те, кому стрик важен */}
-      <button className="cell calendar__notify" onClick={onSettings}>
-        <span>🔔 {tr('Уведомления', 'Notifications')}</span>
-        <span className="cell__value">{lang === 'en' ? tr('Настроить', 'Configure') : notificationsSummary(profile.settings)} ›</span>
-      </button>
+
+      <div className="card home-list">
+        <button type="button" className="home-list__row" onClick={onSettings}>
+          <span className="home-list__icon home-list__icon--muted">
+            <CalBellIcon />
+          </span>
+          <span className="home-list__body">
+            <span className="home-list__title">{tr('Уведомления', 'Notifications')}</span>
+            <span className="home-list__sub">{notifySub}</span>
+          </span>
+          <span className="chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      </div>
     </main>
   );
 }
@@ -84,34 +181,70 @@ export function Calendar({ profile, onBack, onSettings }: Props) {
 function StreakTiles({ profile }: { profile: Profile }) {
   const { tr } = useLanguage();
   const { current, best, activeDays, freezes, freezePending } = profile.streak;
-  const tiles: [string, string][] = [
-    [`${current}`, tr(`${days(current)} подряд`, current === 1 ? 'day streak' : 'days streak')],
-    [`${best}`, tr('рекорд стрика', 'best streak')],
-    [`${activeDays}`, tr(`${days(activeDays)} занятий`, activeDays === 1 ? 'active day' : 'active days')],
-  ];
+
   return (
     <>
-      <dl className="calendar__tiles">
-        {tiles.map(([value, label]) => (
-          <div key={label} className="stats__tile">
-            <dt className="hint">{label}</dt>
-            <dd>{value}</dd>
+      <section className="profile-stats" aria-label={tr('Сводка стрика', 'Streak summary')}>
+        <div className="card profile-stat">
+          <div className="profile-stat__head">
+            <span className="profile-stat__label">{tr('Подряд', 'Streak')}</span>
+            <span className="profile-stat__icon profile-stat__icon--streak">
+              <CalFlameIcon />
+            </span>
           </div>
-        ))}
-      </dl>
-      <div className="card calendar__freeze">
-        <span className="calendar__freeze-icon" aria-hidden>
-          ❄️
-        </span>
-        <div>
-          <b>
-            {tr(`Заморозки: ${freezes} из ${MAX_FREEZES}`, `Freezes: ${freezes} of ${MAX_FREEZES}`)}
-          </b>
-          <div className="hint">
-            {freezePending
-              ? tr('Заморозка держит стрик после пропуска, позанимайся сегодня, чтобы он не сгорел.', 'Freeze is protecting your streak, complete a session today to keep it.')
-              : tr(`Спасают стрик при пропуске дня. +1 за каждые ${FREEZE_EARN_EVERY} дней подряд.`, `Protects your streak if you miss a day. +1 every ${FREEZE_EARN_EVERY} days in a row.`)}
+          <span className="profile-stat__value">
+            {current} <span className="profile-stat__unit">{tr(days(current), 'd')}</span>
+          </span>
+        </div>
+
+        <div className="card profile-stat">
+          <div className="profile-stat__head">
+            <span className="profile-stat__label">{tr('Рекорд', 'Best')}</span>
+            <span className="profile-stat__icon profile-stat__icon--streak">
+              <CalStarIcon />
+            </span>
           </div>
+          <span className="profile-stat__value">
+            {best} <span className="profile-stat__unit">{tr(days(best), 'd')}</span>
+          </span>
+        </div>
+
+        <div className="card profile-stat">
+          <div className="profile-stat__head">
+            <span className="profile-stat__label">{tr('Всего', 'Total')}</span>
+            <span className="profile-stat__icon profile-stat__icon--book">
+              <CalDaysIcon />
+            </span>
+          </div>
+          <span className="profile-stat__value">
+            {activeDays} <span className="profile-stat__unit">{tr(days(activeDays), 'd')}</span>
+          </span>
+        </div>
+      </section>
+
+      <div className="card cal-freeze">
+        <div className="cal-freeze__left">
+          <span className="home-list__icon home-list__icon--accent">
+            <CalSnowIcon />
+          </span>
+          <div className="cal-freeze__body">
+            <div className="cal-freeze__title">{tr('Заморозки стрика', 'Streak freezes')}</div>
+            <div className="cal-freeze__sub">
+              {freezePending
+                ? tr('Заморозка держит стрик сегодня', 'Freeze is holding your streak today')
+                : tr(`+1 за каждые ${FREEZE_EARN_EVERY} дн. подряд`, `+1 every ${FREEZE_EARN_EVERY} days in a row`)}
+            </div>
+          </div>
+        </div>
+        <div className="cal-freeze__right" aria-label={tr(`${freezes} из ${MAX_FREEZES}`, `${freezes} of ${MAX_FREEZES}`)}>
+          <div className="cal-freeze__slots" aria-hidden>
+            {Array.from({ length: MAX_FREEZES }, (_, idx) => (
+              <span key={idx} className={`cal-freeze__slot${idx < freezes ? ' is-filled' : ''}`} />
+            ))}
+          </div>
+          <span className="cal-freeze__count">
+            {freezes}/{MAX_FREEZES}
+          </span>
         </div>
       </div>
     </>
@@ -211,7 +344,7 @@ function MonthCard({ data }: { data: HistoryResponse }) {
         {selected ? (
           <>
             <b>{longDate(selected, isEn)}</b>
-            {pick?.active ? tr(', в зачёте', ', completed') : pick?.frozen ? tr(', ❄️ заморозка', ', ❄️ freeze') : tr(', без занятий', ', no activity')}
+            {pick?.active ? tr(', в зачёте', ', completed') : pick?.frozen ? tr(', заморозка', ', freeze') : tr(', без занятий', ', no activity')}
             {pick?.answers ? `, ${pick.answers} ${answersWord(pick.answers, isEn)}, ${percent(pick.correct / pick.answers)} ${tr('верных', 'correct')}` : ''}
           </>
         ) : total.activeDays === 0 && total.answers === 0 ? (
@@ -226,6 +359,16 @@ function MonthCard({ data }: { data: HistoryResponse }) {
           </>
         )}
       </p>
+      <div className="month__legend" aria-hidden>
+        <span className="month__legend-item">
+          <span className="month__legend-dot is-active" />
+          <span>{tr('В зачёте', 'Completed')}</span>
+        </span>
+        <span className="month__legend-item">
+          <span className="month__legend-dot is-frozen" />
+          <span>{tr('Заморозка', 'Freeze')}</span>
+        </span>
+      </div>
     </section>
   );
 }

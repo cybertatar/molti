@@ -1,12 +1,12 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { sectionsForProfession, tracks, type ProfessionId, type SectionId, type TrackId } from '../../content/meta';
-import type { CompleteResponse, Profile } from '../../src/api-types';
-import { api } from './api';
+import type { CompleteResponse, EnergyInfo, Profile } from '../../src/api-types';
+import { api, ApiError } from './api';
+import { EnergySheet } from './components/EnergySheet';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Molti } from './molti';
 import { importWithRetry, lazyRetry } from './lazy';
 import { OverscrollCat } from './OverscrollCat';
-import { WinterDecor } from './WinterDecor';
 import { Home, type HomeTab, type SectionFilter } from './screens/Home';
 import type { QuizResult } from './screens/Quiz';
 import { tg } from './tg';
@@ -18,9 +18,11 @@ const Lesson = lazyRetry(() => import('./screens/Lesson').then((m) => ({ default
 const Calendar = lazyRetry(() => import('./screens/Calendar').then((m) => ({ default: m.Calendar })));
 const Settings = lazyRetry(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 const ProfileScreen = lazyRetry(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
+const StampBooklet = lazyRetry(() => import('./screens/StampBooklet').then((m) => ({ default: m.StampBooklet })));
 const Suggest = lazyRetry(() => import('./screens/Suggest').then((m) => ({ default: m.Suggest })));
 const Support = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.Support })));
 const SupportOffer = lazyRetry(() => import('./screens/Support').then((m) => ({ default: m.SupportOffer })));
+const Pro = lazyRetry(() => import('./screens/Pro').then((m) => ({ default: m.Pro })));
 const ProfessionOnboarding = lazyRetry(() =>
   import('./screens/ProfessionOnboarding').then((m) => ({ default: m.ProfessionOnboarding })),
 );
@@ -49,8 +51,10 @@ type Screen =
   | { name: 'lesson'; id: string; back?: 'home' }
   | { name: 'settings' }
   | { name: 'profile' }
+  | { name: 'booklet' }
   | { name: 'calendar' }
   | { name: 'support' }
+  | { name: 'pro' }
   /** back — куда вернуться: на главную или к итогам сессии, не потеряв их */
   | { name: 'suggest'; track?: TrackId; back: Screen };
 
@@ -98,6 +102,22 @@ export function App() {
   const [learnQuery, setLearnQuery] = useState('');
   const [focusStageId, setFocusStageId] = useState<string | null>(null);
   const [savingProfession, setSavingProfession] = useState(false);
+  const [energySheet, setEnergySheet] = useState<{ open: boolean; mode: 'info' | 'empty'; message?: string | null }>({
+    open: false,
+    mode: 'info',
+  });
+  const [promoAutoTried, setPromoAutoTried] = useState(false);
+  const [previewMode] = useState<'result-reward' | 'result-progress' | null>(() => {
+    if (!import.meta.env.DEV) return null;
+    try {
+      const p = new URLSearchParams(window.location.search).get('preview');
+      if (p === 'result-reward' || p === 'result-progress') return p;
+      return null;
+    } catch {
+      return null;
+    }
+  });
+  const [previewApplied, setPreviewApplied] = useState(false);
   const [previewOnboarding, setPreviewOnboarding] = useState(() => {
     try {
       return new URLSearchParams(window.location.search).get('onboarding') === '1';
@@ -106,16 +126,41 @@ export function App() {
     }
   });
 
-  // Ссылка t.me/<бот>?startapp=<id урока> — из «Поделиться уроком»: подгружаем список уроков и открываем нужный
+  // Ссылка t.me/<бот>?startapp=<id урока> или startapp=promo_<КОД>
   useEffect(() => {
     const param = tg?.initDataUnsafe?.start_param;
-    if (!param) return;
+    if (!param || param.startsWith('promo_')) return;
     importWithRetry(() => import('../../content/lessons'))
       .then(({ lessonById }) => {
         if (lessonById.has(param)) setScreen({ name: 'lesson', id: param });
       })
       .catch(() => {});
   }, []);
+
+  // Автоактивация промокода по ссылке t.me/<бот>?startapp=promo_<КОД>
+  useEffect(() => {
+    const param = tg?.initDataUnsafe?.start_param;
+    if (!profile || promoAutoTried || !param || !param.startsWith('promo_')) return;
+    const rawCode = param.slice(6).trim();
+    if (!rawCode) return;
+    setPromoAutoTried(true);
+    api
+      .redeemPromo(rawCode)
+      .then((res) => {
+        setProfile((p) => (p ? { ...p, premium: res.premium, energy: res.energy } : p));
+        setEnergySheet({
+          open: true,
+          mode: 'info',
+          message:
+            res.durationDays === null
+              ? 'Molti Pro активирован навсегда!'
+              : `Molti Pro активирован на ${res.durationDays} дн.`,
+        });
+      })
+      .catch(() => {
+        setEnergySheet({ open: true, mode: 'info' });
+      });
+  }, [profile, promoAutoTried]);
 
   const refresh = useCallback(() => {
     api
@@ -129,14 +174,78 @@ export function App() {
 
   useEffect(refresh, [refresh]);
 
+  // DEV-only preview: opens Result directly with ready stamp+patch or progress-to-stamp without mutating DB
+  useEffect(() => {
+    if (!import.meta.env.DEV || !previewMode || !profile || previewApplied) return;
+    setPreviewApplied(true);
+    const targetTrack: TrackId = 'design-process';
+    const nextTracks = profile.tracks.map((t) => {
+      if (t.id !== targetTrack) return t;
+      if (previewMode === 'result-reward') {
+        return {
+          ...t,
+          answered: t.total,
+          mastered: t.total,
+          attempts: Math.max(t.attempts, t.total),
+          correct: Math.max(t.correct, t.total),
+        };
+      }
+      const mastered = Math.max(0, t.total - 3);
+      return {
+        ...t,
+        answered: Math.max(mastered, t.answered),
+        mastered,
+      };
+    });
+    const nextStamps = { ...(profile.stamps ?? {}) };
+    delete nextStamps[targetTrack];
+    delete nextStamps['award:first-topic'];
+    setProfile({
+      ...profile,
+      profession: 'ux',
+      onboardingDone: true,
+      tracks: nextTracks,
+      stamps: nextStamps,
+    });
+    setScreen({
+      name: 'result',
+      session: { mode: 'track', track: targetTrack },
+      result:
+        previewMode === 'result-reward'
+          ? {
+              correct: 10,
+              total: 10,
+              answers: Array(10).fill(true),
+              mistakes: [],
+              tracks: Array(10).fill(targetTrack),
+              topics: Array(10).fill('Дизайн-процесс'),
+            }
+          : {
+              correct: 8,
+              total: 10,
+              answers: [true, true, false, true, true, true, false, true, true, true],
+              mistakes: [],
+              tracks: Array(10).fill(targetTrack),
+              topics: Array(10).fill('Дизайн-процесс'),
+            },
+    });
+  }, [previewMode, profile, previewApplied]);
+
   const start = async (session: SessionMode) => {
     if (starting) return;
     setStarting(true);
     try {
-      const { questionIds } = await api.session(session);
+      const { questionIds, energy } = await api.session(session);
+      if (energy) setProfile((p) => (p ? { ...p, energy } : p));
       if (questionIds.length > 0) setScreen({ name: 'quiz', session, questionIds });
-    } catch {
-      setError(true);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 429 && err.data?.error === 'no_energy') {
+        const nextEnergy = err.data.energy as EnergyInfo | undefined;
+        if (nextEnergy) setProfile((p) => (p ? { ...p, energy: nextEnergy } : p));
+        setEnergySheet({ open: true, mode: 'empty' });
+      } else {
+        setError(true);
+      }
     } finally {
       setStarting(false);
     }
@@ -169,6 +278,23 @@ export function App() {
     }
   };
 
+  const handleClaimStamp = useCallback((stampId: string, tilt: number) => {
+    const stampedAt = Date.now();
+    setProfile((p) => {
+      if (!p) return p;
+      return {
+        ...p,
+        stamps: {
+          ...(p.stamps ?? {}),
+          [stampId]: p.stamps?.[stampId] ?? { stampedAt, tilt },
+        },
+      };
+    });
+    api.claimStamp(stampId, tilt).then((res) => {
+      setProfile((p) => (p ? { ...p, stamps: { ...(p.stamps ?? {}), [stampId]: res.stamp } } : p));
+    }).catch(() => {});
+  }, []);
+
   const handleProfessionChanged = (next: ProfessionId) => {
     applyProfessionReset(next);
     setProfile((p) => (p ? { ...p, profession: next, onboardingDone: true } : p));
@@ -200,6 +326,11 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const openPro = () => {
+    setScreen({ name: 'pro' });
+    window.scrollTo({ top: 0 });
+  };
+
   const openLesson = (id: string, back?: 'home') => setScreen({ name: 'lesson', id, back });
   const openSuggest = (back: Screen, track?: TrackId) => {
     setScreen({ name: 'suggest', track, back });
@@ -222,7 +353,6 @@ export function App() {
   if (error && !profile) {
     return (
       <main className="screen screen--center">
-        <WinterDecor />
         <div className="empty">
           <Molti mood="sleep" size={96} />
           <p>Не вышло загрузить тренажёр. Проверь интернет и попробуй ещё раз.</p>
@@ -236,7 +366,6 @@ export function App() {
 
   return (
     <ErrorBoundary onReset={goHome}>
-      <WinterDecor />
       <Suspense fallback={<ScreenFallback />}>{renderScreen()}</Suspense>
       {offerSupport && screen.name === 'home' && profile && (
         <Suspense fallback={null}>
@@ -249,6 +378,21 @@ export function App() {
             onClose={() => setOfferSupport(null)}
           />
         </Suspense>
+      )}
+      {energySheet.open && profile && (
+        <EnergySheet
+          profile={profile}
+          mode={energySheet.mode}
+          initialMessage={energySheet.message}
+          onProfileUpdate={setProfile}
+          onOpenLearn={() => {
+            setTab('learn');
+            setScreen({ name: 'home' });
+            window.scrollTo({ top: 0 });
+          }}
+          onOpenPro={openPro}
+          onClose={() => setEnergySheet({ open: false, mode: 'info', message: null })}
+        />
       )}
       <OverscrollCat />
     </ErrorBoundary>
@@ -300,6 +444,13 @@ export function App() {
             onProfile={setProfile}
             onOfferSupport={setOfferSupport}
             onSettings={() => setScreen({ name: 'settings' })}
+            onOpenPro={openPro}
+            onClaimStamp={handleClaimStamp}
+            onOpenBooklet={() => {
+              setScreen({ name: 'booklet' });
+              window.scrollTo({ top: 0 });
+            }}
+            skipRemoteRefresh={Boolean(previewMode)}
             onHome={goHome}
             onAgain={() => start(screen.session)}
             onOpenStage={openRoadmapStage}
@@ -344,8 +495,29 @@ export function App() {
         return <Suggest track={screen.track} onBack={() => setScreen(screen.back)} />;
       case 'support':
         return <Support profile={profile} onBack={goHome} onProfile={setProfile} />;
+      case 'pro':
+        return (
+          profile && (
+            <Pro
+              profile={profile}
+              onBack={goHome}
+              onProfileUpdate={setProfile}
+              onRefresh={refresh}
+            />
+          )
+        );
       case 'settings':
-        return profile && <Settings profile={profile} onBack={goHome} onChange={setProfile} onSupport={openSupport} />;
+        return (
+          profile && (
+            <Settings
+              profile={profile}
+              onBack={goHome}
+              onChange={setProfile}
+              onOpenPro={openPro}
+              onSupport={openSupport}
+            />
+          )
+        );
       case 'profile':
         return (
           profile && (
@@ -360,7 +532,25 @@ export function App() {
                 setScreen({ name: 'settings' });
                 window.scrollTo({ top: 0 });
               }}
+              onBooklet={() => {
+                setScreen({ name: 'booklet' });
+                window.scrollTo({ top: 0 });
+              }}
+              onClaimStamp={handleClaimStamp}
               onProfessionChanged={handleProfessionChanged}
+            />
+          )
+        );
+      case 'booklet':
+        return (
+          profile && (
+            <StampBooklet
+              profile={profile}
+              onBack={() => {
+                setScreen({ name: 'profile' });
+                window.scrollTo({ top: 0 });
+              }}
+              onClaimStamp={handleClaimStamp}
             />
           )
         );
@@ -402,6 +592,7 @@ export function App() {
               setScreen({ name: 'calendar' });
               window.scrollTo({ top: 0 });
             }}
+            onOpenEnergy={() => setEnergySheet({ open: true, mode: 'info' })}
           />
         );
     }

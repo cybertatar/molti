@@ -716,6 +716,8 @@ describe('награды по профессиям', () => {
     lessonsRead: [],
     lastTrack: null,
     supporter: false,
+    energy: { current: 5, max: 5, nextAt: null, fullAt: null, unlimited: false },
+    premium: { active: false, tier: 'none', until: null, lifetime: false },
     settings: {
       dailyEnabled: false,
       dailyTime: '10:00',

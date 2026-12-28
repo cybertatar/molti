@@ -22,6 +22,64 @@ export interface WeekDay {
   isToday: boolean;
 }
 
+export interface UserStamp {
+  stampedAt: number;
+  tilt: number;
+}
+
+export type PremiumTier = 'none' | 'promo' | 'pro' | 'founder';
+
+export type ProPlanId = 'month' | 'halfyear';
+
+export interface ProPlan {
+  id: ProPlanId;
+  days: number;
+  stars: number;
+  rub: number;
+  discountPct?: number;
+}
+
+/** Доступные тарифы Molti Pro: полгода (выгоднее) и месяц. Без автопродления и триала. */
+export const PRO_PLANS: readonly ProPlan[] = [
+  { id: 'halfyear', days: 180, stars: 250, rub: 499, discountPct: 16 },
+  { id: 'month', days: 30, stars: 50, rub: 99 },
+] as const;
+
+export interface ProInvoiceResponse {
+  url: string;
+}
+
+export interface PremiumInfo {
+  active: boolean;
+  tier: PremiumTier;
+  until: number | null;
+  lifetime: boolean;
+}
+
+export interface EnergyInfo {
+  current: number;
+  max: number;
+  nextAt: number | null;
+  fullAt: number | null;
+  unlimited: boolean;
+}
+
+export type PromoRedeemError =
+  | 'invalid_code'
+  | 'not_found'
+  | 'expired'
+  | 'exhausted'
+  | 'already_used'
+  | 'already_lifetime';
+
+export interface PromoRedeemResponse {
+  ok: true;
+  code: string;
+  durationDays: number | null;
+  premium: PremiumInfo;
+  energy: EnergyInfo;
+}
+
 export interface Profile {
   firstName: string | null;
   /** Активная профессия пользователя */
@@ -39,10 +97,16 @@ export interface Profile {
   weakTopics: WeakTopic[];
   /** id прочитанных уроков «Учебника» */
   lessonsRead: string[];
+  /** Поставленные штампы тем и пришитые патчи наград (stampId -> { stampedAt, tilt }) */
+  stamps?: Record<string, UserStamp>;
   /** Тема, по которой человек последний раз начинал тест, — для «Продолжить» на главной */
   lastTrack: TrackId | null;
   /** Человек уже поддерживал проект звёздами: вместо просьбы — спасибо */
   supporter: boolean;
+  /** Заряды энергии (5/5, +1 в час) для бесплатного режима */
+  energy: EnergyInfo;
+  /** Статус подписки Molti Pro / Первопроходец */
+  premium: PremiumInfo;
   settings: Settings;
 }
 
@@ -70,6 +134,7 @@ export type SessionRequest =
 
 export interface SessionResponse {
   questionIds: string[];
+  energy?: EnergyInfo;
 }
 
 export interface AnswerResponse {

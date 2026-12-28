@@ -10,4 +10,7 @@ export interface Env {
   APPLE_CLIENT_IDS?: string;
   /** '1' — включить вход через Apple (после релиза в App Store). */
   APPLE_AUTH_ENABLED?: string;
+  /** Секреты ЮKassa для внешней оплаты по СБП / картам РФ. */
+  YOOKASSA_SHOP_ID?: string;
+  YOOKASSA_SECRET_KEY?: string;
 }

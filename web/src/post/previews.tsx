@@ -45,6 +45,8 @@ const uxProfile: Profile = {
   lessonsRead: ['l-wcag-focus'],
   lastTrack: 'wcag',
   supporter: false,
+  energy: { current: 5, max: 5, nextAt: null, fullAt: null, unlimited: false },
+  premium: { active: false, tier: 'none', until: null, lifetime: false },
   settings: {
     dailyEnabled: true,
     dailyTime: '10:00',

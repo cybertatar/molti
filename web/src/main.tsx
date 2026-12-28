@@ -3,6 +3,7 @@ import { App } from './App';
 import { installChunkReloadHandler } from './lazy';
 import { initTelegram } from './tg';
 import './styles.css';
+import './booklet.css';
 
 installChunkReloadHandler();
 initTelegram();
