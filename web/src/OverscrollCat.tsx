@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useLanguage } from './i18n';
 import { haptic } from './tg';
 
-const HANG_DELAY = 10;
+const HANG_DELAY = 44;
+const TOUCH_DEADZONE = 36;
 const MAX_PULL = 120;
 const MOLTI_SIZE = 82;
 const CANVAS_W = 64;
@@ -108,6 +109,7 @@ export function OverscrollCat() {
     let touchOver = 0;
     let currentOver = 0;
     let isDragging = false;
+    let dragStartX = 0;
     let dragStartY = 0;
     let dragEligible = false;
     let didFireHaptic = false;
@@ -247,11 +249,12 @@ export function OverscrollCat() {
         return;
       }
       const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], .sheet-backdrop, .bk-backdrop')) {
         dragEligible = false;
         return;
       }
       dragEligible = window.scrollY <= 1;
+      dragStartX = e.touches[0].clientX;
       dragStartY = e.touches[0].clientY;
       isDragging = false;
       touchOver = 0;
@@ -266,11 +269,16 @@ export function OverscrollCat() {
         scheduleTick();
         return;
       }
+      const dx = e.touches[0].clientX - dragStartX;
       const dy = e.touches[0].clientY - dragStartY;
-      if (dy > 10) {
+      if (!isDragging && Math.abs(dx) > dy * 0.8) {
+        dragEligible = false;
+        return;
+      }
+      if (dy > TOUCH_DEADZONE) {
         isDragging = true;
         // Мягкое сопротивление при оттягивании, как у реального оверскролла
-        touchOver = Math.min(185, (dy - 10) * 0.68);
+        touchOver = Math.min(185, (dy - TOUCH_DEADZONE) * 0.55);
         scheduleTick();
       } else if (isDragging) {
         touchOver = 0;
