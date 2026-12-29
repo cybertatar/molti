@@ -137,9 +137,48 @@ export const PM_ROADMAP_STAGES: RoadmapStage[] = [
   },
 ];
 
+export const DA_ROADMAP_STAGES: RoadmapStage[] = [
+  {
+    code: '01',
+    id: 'da-stage-foundations',
+    title: 'Фундамент и данные',
+    subtitle: 'Цикл задачи, модели данных и таблицы',
+    tracks: ['da-fundamentals', 'da-data-modeling', 'da-spreadsheets'],
+  },
+  {
+    code: '02',
+    id: 'da-stage-sql',
+    title: 'SQL: от базы до оптимизации',
+    subtitle: 'Агрегации, джойны, оконные функции и EXPLAIN',
+    tracks: ['da-sql-core', 'da-sql-joins', 'da-sql-advanced'],
+  },
+  {
+    code: '03',
+    id: 'da-stage-metrics-bi',
+    title: 'Метрики, экономика и BI',
+    subtitle: 'Воронки, когорты, визуализация и дашборды',
+    tracks: ['da-product-metrics', 'da-cohorts-econ', 'da-viz', 'da-bi-dashboards'],
+  },
+  {
+    code: '04',
+    id: 'da-stage-stats-ab',
+    title: 'Статистика и A/B-тесты',
+    subtitle: 'Распределения, дизайн тестов и критерии',
+    tracks: ['da-stats-core', 'da-ab-design', 'da-ab-analysis'],
+  },
+  {
+    code: '05',
+    id: 'da-stage-scale',
+    title: 'Python, DWH и бизнес-кейсы',
+    subtitle: 'Pandas, витрины данных, RCA и выводы',
+    tracks: ['da-python-pandas', 'da-dwh-tracking', 'da-business-cases'],
+  },
+];
+
 export function roadmapStagesForProfession(p: ProfessionId = 'ux'): RoadmapStage[] {
   if (p === 'qa') return QA_ROADMAP_STAGES;
   if (p === 'pm') return PM_ROADMAP_STAGES;
+  if (p === 'analytics') return DA_ROADMAP_STAGES;
   return ROADMAP_STAGES;
 }
 

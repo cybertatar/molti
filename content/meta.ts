@@ -63,12 +63,12 @@ export const PROFESSIONS_CATALOG: ProfessionCatalogItem[] = [
   },
   {
     id: 'analytics',
-    available: false,
+    available: true,
     emoji: '📊',
     titleRu: 'Аналитик данных',
     titleEn: 'Data Analyst',
-    subtitleRu: 'SQL и A/B-тесты',
-    subtitleEn: 'SQL & A/B tests',
+    subtitleRu: '16 тем · 80 уроков',
+    subtitleEn: '16 topics · 80 lessons',
   },
   {
     id: 'frontend',
@@ -476,6 +476,134 @@ export const tracks: Track[] = [
     art: 'track-pm-ai-products',
     emoji: '✨',
   },
+  {
+    id: 'da-fundamentals',
+    profession: 'analytics',
+    title: 'Роль аналитика и цикл задачи',
+    description: 'Виды аналитики, постановка задачи, CRISP-DM, декомпозиция вопросов бизнеса и артефакты.',
+    art: 'track-da-fundamentals',
+    emoji: '🧭',
+  },
+  {
+    id: 'da-data-modeling',
+    profession: 'analytics',
+    title: 'Модель и качество данных',
+    description: 'Реляционная модель, ключи PK/FK, связи, нормализация, NULL, дубликаты и выбросы.',
+    art: 'track-da-data-modeling',
+    emoji: '🧱',
+  },
+  {
+    id: 'da-spreadsheets',
+    profession: 'analytics',
+    title: 'Таблицы: Excel и Google Sheets',
+    description: 'Сводные таблицы, XLOOKUP, условные агрегации, массивы и быстрый ad-hoc анализ.',
+    art: 'track-da-spreadsheets',
+    emoji: '📑',
+  },
+  {
+    id: 'da-sql-core',
+    profession: 'analytics',
+    title: 'Базовый SQL и агрегации',
+    description: 'SELECT, WHERE, NULL и COALESCE, CASE WHEN, GROUP BY/HAVING и порядок выполнения.',
+    art: 'track-da-sql-core',
+    emoji: '🗄️',
+  },
+  {
+    id: 'da-sql-joins',
+    profession: 'analytics',
+    title: 'Джойны, множества и CTE',
+    description: 'Виды JOIN, UNION vs UNION ALL, EXISTS/IN, CTE и защита от размножения строк.',
+    art: 'track-da-sql-joins',
+    emoji: '🔗',
+  },
+  {
+    id: 'da-sql-advanced',
+    profession: 'analytics',
+    title: 'Оконные функции и оптимизация',
+    description: 'ROW_NUMBER, RANK, LAG/LEAD, фреймы ROWS/RANGE, индексы, партиции и EXPLAIN.',
+    art: 'track-da-sql-advanced',
+    emoji: '⚡',
+  },
+  {
+    id: 'da-product-metrics',
+    profession: 'analytics',
+    title: 'Продуктовые метрики и воронки',
+    description: 'Дерево метрик, North Star, воронки, виды Retention, DAU/WAU/MAU и Sticky Factor.',
+    art: 'track-da-product-metrics',
+    emoji: '📈',
+  },
+  {
+    id: 'da-cohorts-econ',
+    profession: 'analytics',
+    title: 'Когорты, юнит-экономика и маркетинг',
+    description: 'Когорты, LTV, CAC, Payback, ARPU/ARPPU, Churn, маржинальность, атрибуция и ROMI.',
+    art: 'track-da-cohorts-econ',
+    emoji: '💰',
+  },
+  {
+    id: 'da-viz',
+    profession: 'analytics',
+    title: 'Визуализация и сторителлинг',
+    description: 'Выбор графика, визуальное восприятие, искажения осей, акценты и подача выводов.',
+    art: 'track-da-viz',
+    emoji: '📊',
+  },
+  {
+    id: 'da-bi-dashboards',
+    profession: 'analytics',
+    title: 'BI-дашборды и self-service',
+    description: 'Дизайн от решений, иерархия, фильтры, витрины и поддержка Metabase/Tableau/DataLens.',
+    art: 'track-da-bi-dashboards',
+    emoji: '🖥️',
+  },
+  {
+    id: 'da-stats-core',
+    profession: 'analytics',
+    title: 'Статистика и вероятности',
+    description: 'Среднее vs медиана, перцентили, распределения, ЦПТ, Байес и парадокс Симпсона.',
+    art: 'track-da-stats-core',
+    emoji: '🎲',
+  },
+  {
+    id: 'da-ab-design',
+    profession: 'analytics',
+    title: 'Дизайн A/B-тестов и гипотезы',
+    description: 'H0/H1, ошибки I/II рода, мощность, MDE, выборка, сплитование, A/A-тесты и SRM.',
+    art: 'track-da-ab-design',
+    emoji: '🧪',
+  },
+  {
+    id: 'da-ab-analysis',
+    profession: 'analytics',
+    title: 'Критерии и продвинутый A/B',
+    description: 't-test, Манн-Уитни, хи-квадрат, бутстрап, peeking, CUPED и дельта-метод.',
+    art: 'track-da-ab-analysis',
+    emoji: '🔬',
+  },
+  {
+    id: 'da-python-pandas',
+    profession: 'analytics',
+    title: 'Python и Pandas для анализа',
+    description: 'DataFrame, фильтрация, groupby/pivot, merge/concat, даты, пропуски и графики.',
+    art: 'track-da-python-pandas',
+    emoji: '🐍',
+  },
+  {
+    id: 'da-dwh-tracking',
+    profession: 'analytics',
+    title: 'DWH, ETL и трекинг событий',
+    description: 'OLTP vs OLAP, ClickHouse/BigQuery, звезда/снежинка, dbt, Airflow и таксономия событий.',
+    art: 'track-da-dwh-tracking',
+    emoji: '🏗️',
+  },
+  {
+    id: 'da-business-cases',
+    profession: 'analytics',
+    title: 'Бизнес-кейсы, RCA и стейкхолдеры',
+    description: 'Поиск причин падения метрик, оценка без A/B, приоритизация и этика данных.',
+    art: 'track-da-business-cases',
+    emoji: '🤝',
+  },
 ];
 
 /** Разделы экрана «Темы». Каждый трек — ровно в одном разделе, порядок совпадает с tracks. */
@@ -489,6 +617,11 @@ export const sections: Section[] = [
   { id: 'pm-discovery', profession: 'pm', title: 'Discovery и стратегия', tracks: ['pm-fundamentals', 'pm-discovery', 'pm-prioritization', 'pm-market'] },
   { id: 'pm-analytics', profession: 'pm', title: 'Метрики, экономика и рост', tracks: ['pm-metrics', 'pm-experiments', 'pm-unit-econ', 'pm-growth'] },
   { id: 'pm-delivery', profession: 'pm', title: 'Delivery, команда и AI', tracks: ['pm-delivery', 'pm-docs', 'pm-stakeholders', 'pm-ai-products'] },
+  { id: 'da-base', profession: 'analytics', title: 'Фундамент, данные и таблицы', tracks: ['da-fundamentals', 'da-data-modeling', 'da-spreadsheets'] },
+  { id: 'da-sql', profession: 'analytics', title: 'SQL от базы до продакшена', tracks: ['da-sql-core', 'da-sql-joins', 'da-sql-advanced'] },
+  { id: 'da-metrics-bi', profession: 'analytics', title: 'Метрики, экономика и BI', tracks: ['da-product-metrics', 'da-cohorts-econ', 'da-viz', 'da-bi-dashboards'] },
+  { id: 'da-stats-ab', profession: 'analytics', title: 'Статистика и A/B-тестирование', tracks: ['da-stats-core', 'da-ab-design', 'da-ab-analysis'] },
+  { id: 'da-code-infra', profession: 'analytics', title: 'Python, DWH и бизнес-кейсы', tracks: ['da-python-pandas', 'da-dwh-tracking', 'da-business-cases'] },
 ];
 
 export const trackById = new Map(tracks.map((t) => [t.id, t]));
@@ -496,7 +629,7 @@ export const trackById = new Map(tracks.map((t) => [t.id, t]));
 export const trackProfession = (id: TrackId): ProfessionId => trackById.get(id)?.profession ?? 'ux';
 
 export const lessonProfession = (lessonId: string): ProfessionId =>
-  lessonId.startsWith('pm') ? 'pm' : lessonId.startsWith('qa') ? 'qa' : 'ux';
+  lessonId.startsWith('da') ? 'analytics' : lessonId.startsWith('pm') ? 'pm' : lessonId.startsWith('qa') ? 'qa' : 'ux';
 
 export const tracksForProfession = (p: ProfessionId): Track[] => tracks.filter((t) => (t.profession ?? 'ux') === p);
 

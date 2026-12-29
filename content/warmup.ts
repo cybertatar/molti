@@ -41,6 +41,11 @@ export const warmupPool: Record<SectionId, string[]> = {
   'pm-discovery': ['pmf-014', 'pmf-027', 'pmd-002', 'pmd-014', 'pmm-002'],
   'pm-analytics': ['pmmet-014', 'pmmet-027', 'pmexp-027', 'pmue-002', 'pmgr-001'],
   'pm-delivery': ['pmdel-027', 'pmdoc-002', 'pmst-002', 'pmai-002', 'pmai-014'],
+  'da-base': ['daf-001', 'daf-002', 'daf-003'],
+  'da-sql': ['dasq-001', 'dasq-002', 'dasq-003'],
+  'da-metrics-bi': ['dapm-001', 'dapm-002', 'dapm-003'],
+  'da-stats-ab': ['dast-001', 'dast-002', 'dast-003'],
+  'da-code-infra': ['dapy-001', 'dapy-002', 'dapy-003'],
 };
 
 /** Сколько вопросов разминки берём из каждого раздела UX (для обратной совместимости) */
@@ -51,4 +56,5 @@ export const WARMUP_SHARE_BY_PROFESSION: Record<ProfessionId, Partial<Record<Sec
   ux: { ux: 4, guidelines: 3, figma: 3 },
   qa: { 'qa-base': 4, 'qa-design': 3, 'qa-practice': 3 },
   pm: { 'pm-discovery': 4, 'pm-analytics': 3, 'pm-delivery': 3 },
+  analytics: { 'da-base': 2, 'da-sql': 2, 'da-metrics-bi': 2, 'da-stats-ab': 2, 'da-code-infra': 2 },
 };

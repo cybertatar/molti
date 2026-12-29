@@ -182,7 +182,7 @@ function ProgressTab({ profile, starting, onStart, onSettings, onProfile, onCale
   const moltiMood: MoltiMood = firstRun
     ? profession === 'qa'
       ? 'qa'
-      : profession === 'pm'
+      : profession === 'pm' || profession === 'analytics'
         ? 'thinking'
         : 'ux'
     : streak.todayDone && streak.current >= 3
@@ -276,7 +276,9 @@ function ProgressTab({ profile, starting, onStart, onSettings, onProfile, onCale
                     ? tr(`Путь QA · ${profStages.length} этапов`, `QA Path · ${profStages.length} stages`)
                     : profession === 'pm'
                       ? tr(`Путь продакта · ${profStages.length} этапов`, `PM Path · ${profStages.length} stages`)
-                      : tr(`Путь дизайнера · ${profStages.length} этапов`, `Design Path · ${profStages.length} stages`)
+                      : profession === 'analytics'
+                        ? tr(`Путь аналитика · ${profStages.length} этапов`, `Data Path · ${profStages.length} stages`)
+                        : tr(`Путь дизайнера · ${profStages.length} этапов`, `Design Path · ${profStages.length} stages`)
                   : tr('Сегодня в фокусе', 'Focus for today')}
               </span>
               {firstRun && (

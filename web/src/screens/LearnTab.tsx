@@ -172,10 +172,15 @@ export default function LearnTab({
                           'Уроки PM основаны на материалах SVPG (Марти Каган), Product Talk (Тереза Торрес), Reforge, книги Рона Кохави, Amplitude и Lenny’s Newsletter. После каждого есть 3 вопроса для закрепления.',
                           'PM lessons distill SVPG, Product Talk, Reforge, Ron Kohavi’s experimentation guides, Amplitude, and Lenny’s Newsletter, each followed by 3 practice questions.',
                         )
-                      : tr(
-                          'Уроки основаны на материалах NN/g, Laws of UX, Apple, Google, W3C и справки Figma. После каждого есть 3 вопроса для закрепления.',
-                          'Lessons distill NN/g, Laws of UX, Apple HIG, Material 3, W3C, and Figma docs into crisp reads, each followed by 3 practice questions.',
-                        )}
+                      : profession === 'analytics'
+                        ? tr(
+                            'Уроки аналитики основаны на документации PostgreSQL, ClickHouse и Pandas, книге Рона Кохави, GoPractice, Amplitude и Storytelling with Data. После каждого есть 3 вопроса для закрепления.',
+                            'Data analytics lessons distill PostgreSQL, ClickHouse, and Pandas docs, Ron Kohavi’s experimentation guide, GoPractice, Amplitude, and Storytelling with Data, each followed by 3 practice questions.',
+                          )
+                        : tr(
+                            'Уроки основаны на материалах NN/g, Laws of UX, Apple, Google, W3C и справки Figma. После каждого есть 3 вопроса для закрепления.',
+                            'Lessons distill NN/g, Laws of UX, Apple HIG, Material 3, W3C, and Figma docs into crisp reads, each followed by 3 practice questions.',
+                          )}
                 </p>
               </>
             );
@@ -355,10 +360,15 @@ function RoadmapCanvas({
                 'Маршрут составлен по SVPG, Product Talk, Reforge, Amplitude и Lenny’s Newsletter. Все темы открыты, можно идти по порядку или прыгать в нужную.',
                 'Curated from SVPG, Product Talk, Reforge, Amplitude, and Lenny’s Newsletter. Every topic is open.',
               )
-            : tr(
-                'Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты, можно идти по порядку или прыгать в нужную.',
-                'Curated from Google UX Certificate, roadmap.sh, and NN/g. Every topic is open, follow in order or jump straight in.',
-              )}
+            : profession === 'analytics'
+              ? tr(
+                  'Маршрут составлен по документации PostgreSQL, ClickHouse и Pandas, книге Рона Кохави, GoPractice и Storytelling with Data. Все темы открыты, можно идти по порядку или прыгать в нужную.',
+                  'Curated from PostgreSQL, ClickHouse, and Pandas docs, Ron Kohavi, GoPractice, and Storytelling with Data. Every topic is open.',
+                )
+              : tr(
+                  'Маршрут составлен по программам Google UX Certificate, roadmap.sh и NN/g. Все темы открыты, можно идти по порядку или прыгать в нужную.',
+                  'Curated from Google UX Certificate, roadmap.sh, and NN/g. Every topic is open, follow in order or jump straight in.',
+                )}
       </p>
     </div>
   );

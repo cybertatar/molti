@@ -692,9 +692,231 @@ const pmTrackArt: Record<string, Illustration> = {
   ),
 };
 
+const daTrackArt: Record<string, Illustration> = {
+  'track-da-fundamentals': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(30, 30, 'Ask', 'accent') +
+      path('M76 42 H92', 'stroke-accent') +
+      pill(94, 30, 'Clean', 'warning') +
+      path('M150 42 H166', 'stroke-accent') +
+      pill(168, 30, 'Analyze', 'success') +
+      path('M232 42 H248', 'stroke-accent') +
+      pill(250, 30, 'Act', 'accent') +
+      text(160, 74, 'CRISP-DM · Business Question -> Decision', { size: 9, weight: 600, cls: 'muted', anchor: 'middle' }),
+  ),
+  'track-da-data-modeling': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(30, 28, 84, 56, 7) +
+      text(72, 44, 'users', { size: 9, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      text(42, 60, 'PK id', { size: 8, weight: 600, cls: 'ink' }) +
+      text(42, 74, 'email', { size: 8, weight: 500, cls: 'muted' }) +
+      path('M114 56 H148', 'stroke-accent-bold') +
+      text(131, 49, '1:N', { size: 8, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      card(148, 28, 84, 56, 7) +
+      text(190, 44, 'orders', { size: 9, weight: 700, cls: 'success', anchor: 'middle' }) +
+      text(160, 60, 'PK id', { size: 8, weight: 600, cls: 'ink' }) +
+      text(160, 74, 'FK user_id', { size: 8, weight: 600, cls: 'warning' }) +
+      pill(242, 44, 'DQ', 'success'),
+  ),
+  'track-da-spreadsheets': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 28, 134, 56, 6) +
+      path('M32 46 H166 M32 64 H166 M76 28 V84 M120 28 V84', 'stroke-muted') +
+      text(54, 40, 'A', { size: 8, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      text(98, 40, 'B', { size: 8, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      text(143, 40, 'C', { size: 8, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      rect(77, 47, 42, 16, 'field-focus', 3) +
+      pill(182, 30, 'XLOOKUP', 'accent') +
+      pill(182, 58, 'Pivot Table', 'success'),
+  ),
+  'track-da-sql-core': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      text(34, 40, 'SELECT city, COUNT(*)', { size: 9.5, weight: 700, cls: 'accent' }) +
+      text(34, 56, 'FROM orders', { size: 9.5, weight: 600, cls: 'ink' }) +
+      text(34, 72, 'WHERE amount > 0', { size: 9.5, weight: 600, cls: 'muted' }) +
+      pill(206, 30, 'GROUP BY', 'success') +
+      pill(206, 58, 'HAVING', 'warning'),
+  ),
+  'track-da-sql-joins': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      circle(80, 56, 24, 'accent') +
+      circle(108, 56, 24, 'success') +
+      text(68, 59, 'L', { size: 10, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      text(120, 59, 'R', { size: 10, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(152, 30, 'LEFT JOIN', 'accent') +
+      pill(226, 30, 'CTE', 'warning') +
+      pill(152, 58, 'UNION ALL', 'success') +
+      pill(232, 58, 'EXISTS', 'block'),
+  ),
+  'track-da-sql-advanced': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(32, 28, 'OVER (PARTITION BY ...)', 'accent') +
+      card(32, 54, 152, 30, 6) +
+      text(108, 72, 'LAG · LEAD · ROW_NUMBER', { size: 8.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      pill(202, 28, 'EXPLAIN', 'warning') +
+      pill(202, 58, 'Index', 'success'),
+  ),
+  'track-da-product-metrics': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(34, 28, 118, 14, 'accent', 4) +
+      rect(48, 46, 90, 14, 'success', 4) +
+      rect(64, 64, 58, 14, 'warning', 4) +
+      text(93, 38, '100%', { size: 8, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      text(93, 56, '42%', { size: 8, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      text(93, 74, '18%', { size: 8, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(174, 30, 'North Star', 'accent') +
+      pill(174, 58, 'Retention', 'success'),
+  ),
+  'track-da-cohorts-econ': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(34, 30, 22, 14, 'accent', 3) +
+      rect(60, 30, 22, 14, 'accent', 3) +
+      rect(86, 30, 22, 14, 'success', 3) +
+      rect(112, 30, 22, 14, 'block', 3) +
+      rect(34, 48, 22, 14, 'accent', 3) +
+      rect(60, 48, 22, 14, 'success', 3) +
+      rect(86, 48, 22, 14, 'block', 3) +
+      rect(34, 66, 22, 14, 'accent', 3) +
+      rect(60, 66, 22, 14, 'warning', 3) +
+      pill(160, 30, 'LTV / CAC', 'success') +
+      pill(160, 58, 'Payback', 'warning') +
+      pill(226, 58, 'ROMI', 'accent'),
+  ),
+  'track-da-viz': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(38, 60, 16, 22, 'block', 3) +
+      rect(62, 46, 16, 36, 'block', 3) +
+      rect(86, 30, 16, 52, 'accent', 3) +
+      rect(110, 52, 16, 30, 'block', 3) +
+      path('M32 82 H134', 'stroke-muted') +
+      pill(154, 30, 'Signal > Noise', 'accent') +
+      pill(154, 58, '0 Baseline', 'success'),
+  ),
+  'track-da-bi-dashboards': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 26, 62, 26, 6) +
+      text(63, 43, 'KPI', { size: 9, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      card(102, 26, 62, 26, 6) +
+      text(133, 43, '+12%', { size: 9, weight: 700, cls: 'success', anchor: 'middle' }) +
+      card(32, 58, 132, 28, 6) +
+      path('M42 78 L68 68 L96 74 L126 64 L154 70', 'stroke-accent-bold', 'fill="none"') +
+      pill(182, 30, 'Filters', 'warning') +
+      pill(182, 58, 'Self-Service', 'accent'),
+  ),
+  'track-da-stats-core': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      path('M32 78 C58 78 72 30 96 30 C120 30 134 78 160 78', 'stroke-accent-bold', 'fill="none"') +
+      path('M96 30 V80', 'stroke-success') +
+      text(96, 25, 'mu', { size: 8.5, weight: 700, cls: 'success', anchor: 'middle' }) +
+      pill(178, 30, 'CLT & CI', 'accent') +
+      pill(178, 58, 'Median', 'warning') +
+      pill(236, 58, 'p95', 'block'),
+  ),
+  'track-da-ab-design': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      card(32, 30, 68, 52, 7) +
+      text(66, 50, '50% A', { size: 10, weight: 700, cls: 'muted', anchor: 'middle' }) +
+      text(66, 68, 'Control', { size: 8, weight: 600, cls: 'muted', anchor: 'middle' }) +
+      card(112, 30, 68, 52, 7) +
+      text(146, 50, '50% B', { size: 10, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      text(146, 68, 'Variant', { size: 8, weight: 600, cls: 'accent', anchor: 'middle' }) +
+      pill(196, 30, 'MDE', 'warning') +
+      pill(196, 58, 'Power 80%', 'success'),
+  ),
+  'track-da-ab-analysis': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(32, 30, 't-test', 'accent') +
+      pill(88, 30, 'Bootstrap', 'success') +
+      pill(168, 30, 'CUPED', 'warning') +
+      path('M36 74 H146', 'stroke-muted') +
+      circle(92, 74, 4, 'accent') +
+      path('M66 74 H118', 'stroke-accent-bold') +
+      text(92, 65, '95% CI', { size: 8, weight: 700, cls: 'accent', anchor: 'middle' }) +
+      pill(174, 58, 'p < 0.05', 'success'),
+  ),
+  'track-da-python-pandas': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      text(34, 42, "df.groupby('city')", { size: 9.5, weight: 700, cls: 'accent' }) +
+      text(46, 58, ".agg(rev=('amt','sum'))", { size: 9, weight: 600, cls: 'ink' }) +
+      text(46, 74, ".reset_index()", { size: 9, weight: 600, cls: 'muted' }) +
+      pill(224, 30, 'Pandas', 'success') +
+      pill(224, 58, 'Series', 'warning'),
+  ),
+  'track-da-dwh-tracking': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      rect(32, 38, 52, 36, 'block', 6) +
+      text(58, 59, 'OLTP', { size: 8.5, weight: 700, cls: 'ink', anchor: 'middle' }) +
+      path('M84 56 H112', 'stroke-accent-bold') +
+      rect(112, 38, 52, 36, 'warning', 6) +
+      text(138, 59, 'dbt', { size: 9, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      path('M164 56 H192', 'stroke-accent-bold') +
+      rect(192, 38, 54, 36, 'accent', 6) +
+      text(219, 59, 'OLAP', { size: 8.5, weight: 700, cls: 'on-accent', anchor: 'middle' }) +
+      pill(254, 44, 'BI', 'success'),
+  ),
+  'track-da-business-cases': ill(
+    320,
+    112,
+    '',
+    screen(18, 16, 284, 80, 12) +
+      pill(32, 30, 'RCA', 'danger') +
+      path('M76 42 H98', 'stroke-accent') +
+      pill(100, 30, 'Segment', 'warning') +
+      path('M166 42 H188', 'stroke-accent') +
+      pill(190, 30, 'Insight', 'success') +
+      text(160, 74, 'Drop -> Hypothesis -> Recommendation', { size: 9, weight: 600, cls: 'muted', anchor: 'middle' }),
+  ),
+};
+
 export const trackCovers: Record<string, Illustration> = {
   ...trackArt,
   ...aiUxTrackArt,
+  ...daTrackArt,
   ...darkPatternsTrackArt,
   ...figmaTrackArt,
   ...handoffResponsiveTrackArt,

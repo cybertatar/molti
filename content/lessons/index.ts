@@ -1,5 +1,21 @@
 import type { Lesson, LessonBlock, TrackId } from '../types';
 import { aiUxLessons } from './ai-ux';
+import { daAbAnalysisLessons } from './da-ab-analysis';
+import { daAbDesignLessons } from './da-ab-design';
+import { daBiDashboardsLessons } from './da-bi-dashboards';
+import { daBusinessCasesLessons } from './da-business-cases';
+import { daCohortsEconLessons } from './da-cohorts-econ';
+import { daDataModelingLessons } from './da-data-modeling';
+import { daDwhTrackingLessons } from './da-dwh-tracking';
+import { daFundamentalsLessons } from './da-fundamentals';
+import { daProductMetricsLessons } from './da-product-metrics';
+import { daPythonPandasLessons } from './da-python-pandas';
+import { daSpreadsheetsLessons } from './da-spreadsheets';
+import { daSqlAdvancedLessons } from './da-sql-advanced';
+import { daSqlCoreLessons } from './da-sql-core';
+import { daSqlJoinsLessons } from './da-sql-joins';
+import { daStatsCoreLessons } from './da-stats-core';
+import { daVizLessons } from './da-viz';
 import { darkPatternsLessons } from './dark-patterns';
 import { designProcessLessons } from './design-process';
 import { designSystemsLessons } from './design-systems';
@@ -100,6 +116,22 @@ export const lessons: Lesson[] = [
   ...pmDocsLessons,
   ...pmStakeholdersLessons,
   ...pmAiProductsLessons,
+  ...daFundamentalsLessons,
+  ...daDataModelingLessons,
+  ...daSpreadsheetsLessons,
+  ...daSqlCoreLessons,
+  ...daSqlJoinsLessons,
+  ...daSqlAdvancedLessons,
+  ...daProductMetricsLessons,
+  ...daCohortsEconLessons,
+  ...daVizLessons,
+  ...daBiDashboardsLessons,
+  ...daStatsCoreLessons,
+  ...daAbDesignLessons,
+  ...daAbAnalysisLessons,
+  ...daPythonPandasLessons,
+  ...daDwhTrackingLessons,
+  ...daBusinessCasesLessons,
 ];
 
 export const lessonById = new Map(lessons.map((l) => [l.id, l]));

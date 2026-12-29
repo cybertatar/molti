@@ -134,6 +134,7 @@ const TRIAL_QUESTIONS: Record<ProfessionId, readonly string[]> = {
   ux: ['h-003', 'h-004', 'l-001'],
   qa: ['qaf-029', 'qat-024', 'qab-040'],
   pm: ['pmf-001', 'pmp-001', 'pmmet-001'],
+  analytics: ['daf-001', 'dasq-001', 'dapm-001'],
 };
 
 const BEGINNER_MICRO: Record<
@@ -220,6 +221,28 @@ const BEGINNER_MICRO: Record<
     fbOtherTitleEn: 'Easy way to waste a sprint!',
     fbOtherRu: 'Без проверки боли и метрики фича может не сдвинуть продукт. Начнём с того, как отбирать важное.',
     fbOtherEn: 'Without a clear problem and metric, features miss the mark. We will start with finding what matters.',
+  },
+  analytics: {
+    titleRu: 'В кофейне 9 гостей взяли эспрессо за 150 ₽, а 1 заказал торт на 15 000 ₽. Как честно описать обычный чек?',
+    titleEn: 'At a cafe, 9 guests spend $3 and 1 orders a $300 cake. Which number best describes a typical bill?',
+    cueType: 'chat',
+    optionsRu: [
+      'Медиана (150 ₽): один огромный заказ не искажает картину',
+      'Среднее (1 635 ₽): просто сложить всё и поделить на 10',
+    ],
+    optionsEn: [
+      'Median ($3): one huge order does not distort the typical bill',
+      'Average ($32.7): add everything up and divide by 10',
+    ],
+    correct: 0,
+    fbRightTitleRu: 'Отличное чутьё на данные!',
+    fbRightTitleEn: 'Great data instinct!',
+    fbRightRu: 'Среднее легко «утащить» одним выбросом, как зарплату отдела одним директором. Медиана показывает типичного гостя.',
+    fbRightEn: 'Averages get pulled by outliers. The median shows what a typical guest actually spends.',
+    fbOtherTitleRu: 'Вот тут выброс всех и путает!',
+    fbOtherTitleEn: 'That is the classic outlier trap!',
+    fbOtherRu: 'Почти все гости потратили 150 ₽, но один торт раздул среднее в 10 раз. С таких жизненных примеров и начнём.',
+    fbOtherEn: 'Almost everyone spent $3, yet one cake inflated the mean 10x. We will start with simple, real examples like this.',
   },
 };
 

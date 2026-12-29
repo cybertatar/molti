@@ -55,6 +55,15 @@ const PROFESSION_AWARDS: Record<ProfessionId, Record<string, ProfessionAwardOver
     'correct-100': { ru: '100 гипотез', en: '100 Hypotheses' },
     'correct-500': { ru: 'Легенда PM', en: 'PM Legend' },
   },
+  analytics: {
+    'days-50': { ru: 'Марафонец данных', en: 'Data Marathon' },
+    'accuracy-85': { ru: 'Статзначимо', en: 'Stat Significant', icon: 'target' },
+    'track-1': { ru: 'Первый дашборд', en: 'First Dashboard' },
+    'track-5': { ru: 'Глубокий срез', en: 'Deep Dive' },
+    'lessons-25': { ru: 'Знаток данных', en: 'Data Scholar' },
+    'correct-100': { ru: '100 запросов', en: '100 Queries' },
+    'correct-500': { ru: 'Легенда аналитики', en: 'Analytics Legend' },
+  },
 };
 
 export function awardStampId(profession: ProfessionId, awardId: string): string {

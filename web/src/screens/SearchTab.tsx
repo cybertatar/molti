@@ -15,6 +15,8 @@ const QA_QUICK_QUERIES_RU = ['ISTQB', 'Баг-репорт', 'HTTP', 'SQL', 'Dev
 const QA_QUICK_QUERIES_EN = ['ISTQB', 'Bug report', 'HTTP', 'SQL', 'DevTools', 'Git', 'OWASP', 'Playwright'];
 const PM_QUICK_QUERIES_RU = ['RICE', 'North Star', 'JTBD', 'A/B-тест', 'LTV', 'PRD'];
 const PM_QUICK_QUERIES_EN = ['RICE', 'North Star', 'JTBD', 'A/B test', 'LTV', 'PRD'];
+const DA_QUICK_QUERIES_RU = ['SQL', 'JOIN', 'Оконные', 'A/B-тест', 'LTV', 'Retention', 'Pandas', 'ClickHouse'];
+const DA_QUICK_QUERIES_EN = ['SQL', 'JOIN', 'Window', 'A/B test', 'LTV', 'Retention', 'Pandas', 'ClickHouse'];
 
 const CAT_QUIPS_RU = [
   'Привет! Порылся на полках и притащил тебе урок!',
@@ -81,9 +83,13 @@ export default function SearchTab({ profile, query, onQuery, onLesson }: Props) 
         ? lang === 'en'
           ? PM_QUICK_QUERIES_EN
           : PM_QUICK_QUERIES_RU
-        : lang === 'en'
-          ? QUICK_QUERIES_EN
-          : QUICK_QUERIES_RU;
+        : profession === 'analytics'
+          ? lang === 'en'
+            ? DA_QUICK_QUERIES_EN
+            : DA_QUICK_QUERIES_RU
+          : lang === 'en'
+            ? QUICK_QUERIES_EN
+            : QUICK_QUERIES_RU;
   const catQuips = lang === 'en' ? CAT_QUIPS_EN : CAT_QUIPS_RU;
 
   const wakeOrPet = () => {

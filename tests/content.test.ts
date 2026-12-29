@@ -276,7 +276,7 @@ describe('баланс длины вариантов', () => {
     }
   }
 
-  for (const prof of ['ux', 'qa', 'pm'] as const) {
+  for (const prof of ['ux', 'qa', 'pm', 'analytics'] as const) {
     it(`RU ${prof}: самый длинный ответ не выдаёт правильный`, () => {
       checkBalance(questions, prof);
     });

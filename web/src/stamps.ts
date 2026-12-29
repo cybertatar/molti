@@ -88,6 +88,11 @@ const STAGE_TITLES_EN: Record<string, string> = {
   'pm-analytics': 'Metrics & Experiments',
   'pm-economics': 'Economics & Growth',
   'pm-execution': 'Delivery, People & AI',
+  'da-stage-foundations': 'Basics & Data',
+  'da-stage-sql': 'SQL Core to Tuning',
+  'da-stage-metrics-bi': 'Metrics, Econ & BI',
+  'da-stage-stats-ab': 'Stats & A/B Testing',
+  'da-stage-scale': 'Python, DWH & Cases',
 };
 
 export function buildBookletData(
@@ -194,8 +199,8 @@ export function buildBookletData(
 
   return {
     profession,
-    code: profession === 'pm' ? 'PM' : profession === 'qa' ? 'QA' : 'UX',
-    accent: profession === 'pm' ? '#7c3aed' : profession === 'qa' ? '#0f766e' : '#1d4ed8',
+    code: profession === 'analytics' ? 'DA' : profession === 'pm' ? 'PM' : profession === 'qa' ? 'QA' : 'UX',
+    accent: profession === 'analytics' ? '#d97706' : profession === 'pm' ? '#7c3aed' : profession === 'qa' ? '#0f766e' : '#1d4ed8',
     topicGroups,
     awardGroups,
     allTopics,

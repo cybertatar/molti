@@ -4,7 +4,7 @@ import { validateInitData } from '../src/auth';
 import { applyAnswer } from '../src/review';
 import { pickDailyQuestion, pickDiagnosticSession, pickTrackSession, pickWarmupSession } from '../src/select';
 import { DIAGNOSTIC_AXES, DIAGNOSTIC_PER_AXIS, diagnosticAxesForProfession, diagnosticLevel, matchesAxis, QA_DIAGNOSTIC_AXES, scoreDiagnostic } from '../src/diagnostic';
-import { nextRoadmapLesson, PM_ROADMAP_STAGES, QA_ROADMAP_STAGES, ROADMAP_STAGES, roadmapStagesForProfession } from '../src/roadmap';
+import { nextRoadmapLesson, DA_ROADMAP_STAGES, PM_ROADMAP_STAGES, QA_ROADMAP_STAGES, ROADMAP_STAGES, roadmapStagesForProfession } from '../src/roadmap';
 import { shareContent } from '../src/share';
 import { activitySummaryFromDates, applyActivity, streakAtRisk, streakFreezePending, visibleStreak } from '../src/streak';
 import { searchLessons } from '../src/lesson-search';
@@ -693,6 +693,10 @@ describe('роадмап дизайнера', () => {
     const pmListed = PM_ROADMAP_STAGES.flatMap((s) => s.tracks);
     expect(new Set(pmListed).size).toBe(pmListed.length);
     expect(new Set(pmListed)).toEqual(new Set(tracksForProfession('pm').map((t) => t.id)));
+
+    const daListed = DA_ROADMAP_STAGES.flatMap((s) => s.tracks);
+    expect(new Set(daListed).size).toBe(daListed.length);
+    expect(new Set(daListed)).toEqual(new Set(tracksForProfession('analytics').map((t) => t.id)));
   });
 
   it('nextRoadmapLesson возвращает первый непрочитанный урок по порядку этапов', () => {
@@ -891,5 +895,79 @@ describe('профессия PM', () => {
     expect(pmEn.get('accuracy-85')?.title).toBe('Sharp Focus');
     expect(pmRu.get('correct-500')?.title).toBe('Легенда PM');
     expect(pmEn.get('correct-500')?.title).toBe('PM Legend');
+  });
+});
+
+describe('профессия Analytics', () => {
+  it('содержит 16 тем, 5 разделов и 5 этапов роадмапа', () => {
+    expect(tracksForProfession('analytics')).toHaveLength(16);
+    expect(sectionsForProfession('analytics')).toHaveLength(5);
+    expect(roadmapStagesForProfession('analytics')).toHaveLength(5);
+    expect(lessonProfession('daf-role')).toBe('analytics');
+  });
+
+  it('разминка Analytics возвращает 10 уникальных вопросов из DA-треков', () => {
+    const picked = pickWarmupSession(questionById, new Map(), () => 0.42, 'analytics');
+    expect(picked).toHaveLength(10);
+    expect(new Set(picked).size).toBe(10);
+    for (const id of picked) {
+      const q = questionById.get(id)!;
+      expect(trackProfession(q.track)).toBe('analytics');
+    }
+  });
+
+  it('диагностика Analytics возвращает 18 уникальных вопросов по всем 6 осям', () => {
+    const daQuestions = questions.filter((q) => trackProfession(q.track) === 'analytics');
+    const picked = pickDiagnosticSession(daQuestions, new Map(), () => 0.37, 'analytics');
+    expect(picked).toHaveLength(18);
+    expect(new Set(picked).size).toBe(18);
+    const axes = diagnosticAxesForProfession('analytics');
+    expect(axes).toHaveLength(6);
+    for (const axis of axes) {
+      const hits = picked.filter((id) => {
+        const q = questionById.get(id)!;
+        return matchesAxis(axis, q.track, q.topic);
+      });
+      expect(hits.length).toBe(DIAGNOSTIC_PER_AXIS);
+    }
+  });
+
+  it('роадмап и награды Analytics адаптированы на RU и EN', () => {
+    const first = nextRoadmapLesson(lessons, new Set(), 'analytics')!;
+    expect(first.stage.code).toBe('01');
+    expect(first.track).toBe('da-fundamentals');
+    expect(awardStampId('analytics', 'days-50')).toBe('award:analytics:days-50');
+
+    const daProfile: Profile = {
+      firstName: 'Даниил',
+      profession: 'analytics',
+      onboardingDone: true,
+      streak: { current: 5, best: 5, todayDone: true, week: [], activeDays: 50, freezes: 0, freezePending: false },
+      tracks: [],
+      reviewDue: 0,
+      weakTopics: [],
+      lessonsRead: [],
+      lastTrack: null,
+      supporter: false,
+      energy: { current: 5, max: 5, nextAt: null, fullAt: null, unlimited: false },
+      premium: { active: false, tier: 'none', until: null, lifetime: false },
+      settings: {
+        dailyEnabled: false,
+        dailyTime: '10:00',
+        reminderEnabled: false,
+        reminderTime: '20:00',
+        tz: 'Europe/Moscow',
+        pausedUntil: null,
+        canMessage: false,
+      },
+    };
+    const daRu = new Map(evaluateAwards(daProfile, 'ru').map((a) => [a.id, a]));
+    const daEn = new Map(evaluateAwards(daProfile, 'en').map((a) => [a.id, a]));
+    expect(daRu.get('days-50')?.title).toBe('Марафонец данных');
+    expect(daEn.get('days-50')?.title).toBe('Data Marathon');
+    expect(daRu.get('accuracy-85')?.title).toBe('Статзначимо');
+    expect(daEn.get('accuracy-85')?.title).toBe('Stat Significant');
+    expect(daRu.get('correct-500')?.title).toBe('Легенда аналитики');
+    expect(daEn.get('correct-500')?.title).toBe('Analytics Legend');
   });
 });

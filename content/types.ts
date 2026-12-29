@@ -1,4 +1,4 @@
-export type ProfessionId = 'ux' | 'qa' | 'pm';
+export type ProfessionId = 'ux' | 'qa' | 'pm' | 'analytics';
 
 export type CatalogProfessionId = 'ux' | 'qa' | 'pm' | 'analytics' | 'frontend' | 'backend' | 'mobile' | 'ai';
 
@@ -51,9 +51,39 @@ export type TrackId =
   | 'pm-delivery'
   | 'pm-docs'
   | 'pm-stakeholders'
-  | 'pm-ai-products';
+  | 'pm-ai-products'
+  | 'da-fundamentals'
+  | 'da-data-modeling'
+  | 'da-spreadsheets'
+  | 'da-sql-core'
+  | 'da-sql-joins'
+  | 'da-sql-advanced'
+  | 'da-product-metrics'
+  | 'da-cohorts-econ'
+  | 'da-viz'
+  | 'da-bi-dashboards'
+  | 'da-stats-core'
+  | 'da-ab-design'
+  | 'da-ab-analysis'
+  | 'da-python-pandas'
+  | 'da-dwh-tracking'
+  | 'da-business-cases';
 
-export type SectionId = 'ux' | 'guidelines' | 'figma' | 'qa-base' | 'qa-design' | 'qa-practice' | 'pm-discovery' | 'pm-analytics' | 'pm-delivery';
+export type SectionId =
+  | 'ux'
+  | 'guidelines'
+  | 'figma'
+  | 'qa-base'
+  | 'qa-design'
+  | 'qa-practice'
+  | 'pm-discovery'
+  | 'pm-analytics'
+  | 'pm-delivery'
+  | 'da-base'
+  | 'da-sql'
+  | 'da-metrics-bi'
+  | 'da-stats-ab'
+  | 'da-code-infra';
 
 export interface Link {
   title: string;

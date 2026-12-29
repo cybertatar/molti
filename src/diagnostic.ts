@@ -20,7 +20,13 @@ export type DiagnosticAxisId =
   | 'pm-metrics'
   | 'pm-growth'
   | 'pm-delivery'
-  | 'pm-leadership';
+  | 'pm-leadership'
+  | 'da-axis-base'
+  | 'da-axis-sql'
+  | 'da-axis-metrics'
+  | 'da-axis-bi'
+  | 'da-axis-ab'
+  | 'da-axis-scale';
 
 export interface DiagnosticAxisDef {
   id: DiagnosticAxisId;
@@ -98,15 +104,35 @@ export const PM_DIAGNOSTIC_BUCKETS: { tracks: TrackId[]; topics?: string[]; coun
   { tracks: ['pm-stakeholders', 'pm-ai-products'], count: 3 },
 ];
 
+export const DA_DIAGNOSTIC_AXES: DiagnosticAxisDef[] = [
+  { id: 'da-axis-base', label: 'База и данные', shortLabel: 'База', tracks: ['da-fundamentals', 'da-data-modeling', 'da-spreadsheets'] },
+  { id: 'da-axis-sql', label: 'SQL', shortLabel: 'SQL', tracks: ['da-sql-core', 'da-sql-joins', 'da-sql-advanced'] },
+  { id: 'da-axis-metrics', label: 'Метрики и экономика', shortLabel: 'Метрики', tracks: ['da-product-metrics', 'da-cohorts-econ'] },
+  { id: 'da-axis-bi', label: 'Визуал и BI', shortLabel: 'BI', tracks: ['da-viz', 'da-bi-dashboards'] },
+  { id: 'da-axis-ab', label: 'Статистика и A/B', shortLabel: 'A/B', tracks: ['da-stats-core', 'da-ab-design', 'da-ab-analysis'] },
+  { id: 'da-axis-scale', label: 'Python, DWH и кейсы', shortLabel: 'DWH/Py', tracks: ['da-python-pandas', 'da-dwh-tracking', 'da-business-cases'] },
+];
+
+export const DA_DIAGNOSTIC_BUCKETS: { tracks: TrackId[]; topics?: string[]; count: number }[] = [
+  { tracks: ['da-fundamentals', 'da-data-modeling', 'da-spreadsheets'], count: 3 },
+  { tracks: ['da-sql-core', 'da-sql-joins', 'da-sql-advanced'], count: 3 },
+  { tracks: ['da-product-metrics', 'da-cohorts-econ'], count: 3 },
+  { tracks: ['da-viz', 'da-bi-dashboards'], count: 3 },
+  { tracks: ['da-stats-core', 'da-ab-design', 'da-ab-analysis'], count: 3 },
+  { tracks: ['da-python-pandas', 'da-dwh-tracking', 'da-business-cases'], count: 3 },
+];
+
 export function diagnosticAxesForProfession(p: ProfessionId = 'ux'): DiagnosticAxisDef[] {
   if (p === 'qa') return QA_DIAGNOSTIC_AXES;
   if (p === 'pm') return PM_DIAGNOSTIC_AXES;
+  if (p === 'analytics') return DA_DIAGNOSTIC_AXES;
   return DIAGNOSTIC_AXES;
 }
 
 export function diagnosticBucketsForProfession(p: ProfessionId = 'ux'): { tracks: TrackId[]; topics?: string[]; count: number }[] {
   if (p === 'qa') return QA_DIAGNOSTIC_BUCKETS;
   if (p === 'pm') return PM_DIAGNOSTIC_BUCKETS;
+  if (p === 'analytics') return DA_DIAGNOSTIC_BUCKETS;
   return DIAGNOSTIC_BUCKETS;
 }
 
@@ -117,9 +143,12 @@ export function matchesAxis(axis: DiagnosticAxisDef, track: TrackId, topic?: str
 }
 
 const stageByTrack = new Map<TrackId, RoadmapStage>(
-  [...ROADMAP_STAGES, ...roadmapStagesForProfession('qa'), ...roadmapStagesForProfession('pm')].flatMap((s) =>
-    s.tracks.map((t) => [t, s] as const),
-  ),
+  [
+    ...ROADMAP_STAGES,
+    ...roadmapStagesForProfession('qa'),
+    ...roadmapStagesForProfession('pm'),
+    ...roadmapStagesForProfession('analytics'),
+  ].flatMap((s) => s.tracks.map((t) => [t, s] as const)),
 );
 
 export interface DiagnosticAxisScore {

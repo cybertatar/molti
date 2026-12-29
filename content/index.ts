@@ -1,4 +1,20 @@
 import { aiUxQuestions } from './ai-ux';
+import { daAbAnalysisQuestions } from './da-ab-analysis';
+import { daAbDesignQuestions } from './da-ab-design';
+import { daBiDashboardsQuestions } from './da-bi-dashboards';
+import { daBusinessCasesQuestions } from './da-business-cases';
+import { daCohortsEconQuestions } from './da-cohorts-econ';
+import { daDataModelingQuestions } from './da-data-modeling';
+import { daDwhTrackingQuestions } from './da-dwh-tracking';
+import { daFundamentalsQuestions } from './da-fundamentals';
+import { daProductMetricsQuestions } from './da-product-metrics';
+import { daPythonPandasQuestions } from './da-python-pandas';
+import { daSpreadsheetsQuestions } from './da-spreadsheets';
+import { daSqlAdvancedQuestions } from './da-sql-advanced';
+import { daSqlCoreQuestions } from './da-sql-core';
+import { daSqlJoinsQuestions } from './da-sql-joins';
+import { daStatsCoreQuestions } from './da-stats-core';
+import { daVizQuestions } from './da-viz';
 import { darkPatternsQuestions } from './dark-patterns';
 import { designProcessQuestions } from './design-process';
 import { designSystemsQuestions } from './design-systems';
@@ -104,6 +120,22 @@ export const questions: Question[] = [
   ...pmDocsQuestions,
   ...pmStakeholdersQuestions,
   ...pmAiProductsQuestions,
+  ...daFundamentalsQuestions,
+  ...daDataModelingQuestions,
+  ...daSpreadsheetsQuestions,
+  ...daSqlCoreQuestions,
+  ...daSqlJoinsQuestions,
+  ...daSqlAdvancedQuestions,
+  ...daProductMetricsQuestions,
+  ...daCohortsEconQuestions,
+  ...daVizQuestions,
+  ...daBiDashboardsQuestions,
+  ...daStatsCoreQuestions,
+  ...daAbDesignQuestions,
+  ...daAbAnalysisQuestions,
+  ...daPythonPandasQuestions,
+  ...daDwhTrackingQuestions,
+  ...daBusinessCasesQuestions,
 ];
 
 export const questionById = new Map(questions.map((q) => [q.id, q]));

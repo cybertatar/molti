@@ -1,5 +1,6 @@
 import { aiUxArt } from './ai-ux';
 import { trackCovers } from './covers';
+import { daArt } from './da';
 import { darkPatternsArt } from './dark-patterns';
 import { expansionArt } from './expansion';
 import { expansion2Art } from './expansion2';
@@ -49,6 +50,7 @@ export const illustrations: Record<string, Illustration> = {
   ...qaSpecArt,
   ...qaSpecMoreArt,
   ...darkPatternsArt,
+  ...daArt,
   ...uiPatternsArt,
   ...aiUxArt,
   ...infoArchitectureArt,
